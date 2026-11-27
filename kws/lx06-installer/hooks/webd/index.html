@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f9fc" />
-    <meta name="description" content="XiaoAI WebAdmin 登录页" />
-    <title>XiaoAI WebAdmin</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="LibreVox WebAdmin 登录页" />
+    <title>LibreVox WebAdmin</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -515,19 +515,141 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .ww-link { max-width: 100%; }
 }
     </style>
+<!-- LibreVox theme — presentation only (A 版白底 + 海军蓝 #14508C，2026-11-28 定版) -->
+<style>
+/* ================= LibreVox theme — presentation only =================
+   A 版白底 + 海军蓝 #14508C（2026-11-28 定版，demo: webadmin-ui-she-ji-demo）。
+   规则：只改颜色 / 间距 / 圆角 / 布局；不改任何元素 id、JS 逻辑、接口字段名。
+   本块集中全部视觉改动，放在原 <style> 之后（同优先级、后来者胜）；
+   上游更新 index.html 时视觉改动只落在本块，功能代码不受影响。 */
+:root {
+  --ink: #17181c;
+  --muted: #8a8f98;
+  --line: #e8e8ec;
+  --blue: #14508c;
+  --blue-light: #2f6db3;
+  --paper: #ffffff;
+  --panel: #fbfbfc;
+  --navy: #14508c;
+  --navy-soft: rgba(20, 80, 140, .07);
+  --navy-line: rgba(20, 80, 140, .22);
+  --ink-soft: #3c4048;
+  --line-soft: #eeeef1;
+  --ok: #30c759;
+}
+body { background: #ffffff; }
+.login-page, .admin-page {
+  background-color: #ffffff;
+  background-image: radial-gradient(120% 46% at 50% -6%, rgba(20, 80, 140, .07), rgba(255, 255, 255, 0) 62%);
+}
+/* 卡片：白底 #fbfbfc、20px 圆角、细边框 */
+.storage-card, .upload-panel, .core-panel, .console-panel, .apps-panel {
+  border-color: #e8e8ec;
+  border-radius: 20px;
+  background: #fbfbfc;
+  box-shadow: 0 8px 22px rgba(20, 30, 50, .04);
+}
+.storage-card:hover { border-color: var(--navy-line); background: #ffffff; box-shadow: 0 10px 24px rgba(20, 30, 50, .06); }
+.storage-card:focus-visible { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12), 0 10px 24px rgba(20, 30, 50, .06); }
+.storage-card.is-refreshing { border-color: var(--navy-line); }
+.resource-card:hover { border-color: #e8e8ec; background: #fbfbfc; box-shadow: 0 8px 22px rgba(20, 30, 50, .04); }
+/* 标题与辅助文字 */
+.storage-label, .panel-kicker { color: #9a9ea8; letter-spacing: .14em; }
+.storage-heading h2, .panel-heading h2, .console-heading h2 { color: var(--ink); }
+.storage-heading strong { color: var(--ink-soft); }
+.storage-meta, .file-name, .empty-note, .version, .admin-footer, .login-hint { color: #9a9ea8; }
+.version-separator { color: #c9ced6; }
+.form-message { color: #71757f; }
+.form-message.success { color: #1d9e4b; }
+.dialog-hint, .dialog-field, .ww-feedback, .ww-cfg-row, .extension-status-label, #extensionMessage { color: #71757f; }
+#extensionDescription { color: #71757f; }
+.log-size, .log-message { color: #9a9ea8; }
+.app-meta, .app-deployed { color: #9a9ea8; }
+.app-size { color: #71757f; }
+.run-check { color: #71757f; }
+/* 按钮：主按钮海军蓝实底 + 胶囊圆角；次按钮白底细边框 */
+.login-button { background: var(--navy); border-radius: 999px; box-shadow: 0 10px 22px rgba(20, 80, 140, .28); }
+.login-button:active { box-shadow: 0 6px 14px rgba(20, 80, 140, .22); }
+.toolbar-button { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; box-shadow: none; }
+.toolbar-button:hover { border-color: var(--navy-line); color: var(--navy); background: #ffffff; }
+.upload-button { border-color: var(--navy-line); border-radius: 999px; color: var(--navy); background: var(--navy-soft); }
+.upload-button:hover { border-color: var(--navy); background: rgba(20, 80, 140, .12); }
+.upload-button:focus-visible { outline-color: var(--navy); }
+.upload-filename.has-file { color: var(--navy); }
+.dialog-button { border-radius: 999px; }
+.dialog-button-primary { border-color: var(--navy); background: var(--navy); box-shadow: 0 8px 16px rgba(20, 80, 140, .2); }
+.dialog-button-secondary { border-color: #e6e6ea; color: var(--ink-soft); background: #fbfbfc; }
+.dialog-button-secondary:hover { border-color: var(--navy-line); color: var(--navy); }
+.dialog-close { border-color: #e6e6ea; border-radius: 999px; background: #fbfbfc; }
+.dialog-close:hover { border-color: var(--navy-line); color: var(--navy); }
+.mini-btn { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; }
+.mini-btn:hover { border-color: var(--navy-line); color: var(--navy); background: #ffffff; }
+.mini-btn.danger:hover { border-color: #e8b4b0; color: #b3261e; }
+.clear-button { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; }
+.clear-button:hover { color: var(--navy); border-color: var(--navy-line); }
+/* 输入框 */
+.password-field { border-color: #e6e6ea; border-radius: 14px; background: #fbfbfc; box-shadow: 0 7px 21px rgba(20, 30, 50, .04); }
+.password-field:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+.password-field > svg { stroke: #9a9ea8; }
+.toggle-password { color: #9a9ea8; }
+.dialog-field input, .ww-input, .ww-link, .extension-input, .upgrade-error-log textarea, .ww-advanced .p05-row input[type="number"] { border-color: #e6e6ea; border-radius: 12px; background: #fbfbfc; }
+.dialog-field input:focus, .ww-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+#extensionFields .extension-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+#extensionFields .extension-input { color: var(--ink); }
+#extensionFields .dialog-field > span { color: #71757f; }
+input[type="range"] { accent-color: var(--navy); }
+.extension-slider input[type="range"] { accent-color: var(--navy); }
+/* 弹窗 */
+.password-dialog, .log-dialog, .core-dialog { border-color: #e8e8ec; border-radius: 20px; }
+#extensionModal .dialog-heading { border-bottom-color: var(--line-soft); background: #fbfbfc; }
+#extensionActions { border-top-color: var(--line-soft); }
+#extensionActions .extension-save { border-color: var(--navy-line); color: var(--navy); background: var(--navy-soft); }
+#extensionActions .extension-save:hover { border-color: var(--navy); background: rgba(20, 80, 140, .12); }
+#extensionSteps li[data-current="true"] { background: var(--navy-soft); color: var(--navy); }
+.extension-result { border-color: #e8e8ec; background: #fbfbfc; }
+/* 列表行与分组 */
+.app-row, .ww-rec-line, .ww-advanced-card, .ww-diagnostic-entry, .extension-slider, .extension-switch, .extension-segments, .extension-group { border-color: var(--line-soft); background: #fbfbfc; border-radius: 14px; }
+.ww-history { border: 1px solid #e8e8ec; border-radius: 12px; background: #fbfbfc; }
+.extension-group > summary { color: var(--ink-soft); }
+.extension-slider-value, .extension-slider-scale { color: #9a9ea8; }
+.extension-segments button { color: #71757f; }
+.extension-segments button[aria-pressed="true"] { color: var(--navy); background: #ffffff; border-color: var(--navy-line); }
+.extension-switch { color: #71757f; }
+.extension-switch-track { background: #e0e0e5; }
+.extension-switch[aria-checked="true"] { color: #1d9e4b; }
+.extension-switch[aria-checked="true"] .extension-switch-track { background: var(--ok); }
+.extension-center { color: var(--navy); background: var(--navy-soft); }
+.auto-check input:checked + .auto-check-box { background: var(--ok); border-color: var(--ok); }
+/* 状态与指示 */
+.legend-used, .storage-card-tmp .legend-used, .resource-card-cpu .legend-used, .resource-card-memory .legend-used { background: var(--navy); }
+.resource-card .storage-heading strong { color: var(--navy); }
+.storage-card:hover .storage-refresh { stroke: var(--navy); }
+.storage-card.is-refreshing .storage-refresh { stroke: var(--navy); }
+.app-resident { color: var(--navy); background: var(--navy-soft); border-color: var(--navy-line); }
+.console-target { color: var(--navy); background: var(--navy-soft); }
+.connection-status { color: #1d9e4b; }
+.connection-status i { background: var(--ok); box-shadow: 0 0 0 3px rgba(48, 199, 89, .14); }
+.core-row { border-color: var(--line-soft); background: #fbfbfc; border-radius: 12px; color: var(--ink-soft); }
+.core-row b { color: var(--ink); }
+.core-row.ok b { color: #1d9e4b; }
+/* 日志 / 代码区 */
+.console-output, .log-body, .core-dialog-body, .syslog-pre { border-color: #e8e8ec; background: #fbfbfc; }
+.console-output::-webkit-scrollbar-thumb, .log-body::-webkit-scrollbar-thumb, .core-dialog-body::-webkit-scrollbar-thumb { background: #c9d4de; }
+</style>
+
   </head>
   <body>
     <main class="login-page" id="loginPage">
       <section class="login-panel" aria-labelledby="pageTitle">
         <svg class="brand-mark" viewBox="0 0 430 100" role="img" aria-labelledby="brandTitle brandDesc" preserveAspectRatio="xMinYMid meet">
-          <title id="brandTitle">XiaoAI WebAdmin</title>
-          <desc id="brandDesc">XiaoAI WebAdmin wordmark with a two-tone underline</desc>
-          <text x="0" y="66" fill="#17354e" font-family="DM Sans, Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="0.1">XiaoAI</text>
-          <text x="164" y="66" fill="#4389e9" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
-          <line x1="0" y1="87" x2="222" y2="87" stroke="#70b4ff" stroke-width="4" stroke-linecap="round" />
-          <line x1="232" y1="87" x2="333" y2="87" stroke="#4389e9" stroke-width="4" stroke-linecap="round" />
+          <title id="brandTitle">LibreVox WebAdmin</title>
+          <desc id="brandDesc">LibreVox WebAdmin wordmark with a two-tone underline</desc>
+          <text x="0" y="66" fill="#17181c" font-family="DM Sans, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0.1">LibreVox</text>
+          <text x="188" y="66" fill="#14508c" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
+          <line x1="0" y1="87" x2="172" y2="87" stroke="#b9cde2" stroke-width="4" stroke-linecap="round" />
+          <line x1="188" y1="87" x2="359" y2="87" stroke="#14508c" stroke-width="4" stroke-linecap="round" />
         </svg>
-        <h1 class="sr-only" id="pageTitle">XiaoAI WebAdmin</h1>
+        <h1 class="sr-only" id="pageTitle">LibreVox WebAdmin</h1>
         <form class="login-form" id="loginForm" novalidate>
           <label class="sr-only" for="password">访问密码</label>
           <div class="password-field">
@@ -552,11 +674,11 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     <main class="admin-page" id="adminPage" hidden>
       <header class="admin-header">
         <svg class="dashboard-logo" viewBox="0 0 430 100" role="img" aria-labelledby="dashboardBrandTitle" preserveAspectRatio="xMinYMid meet">
-          <title id="dashboardBrandTitle">XiaoAI WebAdmin</title>
-          <text x="0" y="66" fill="#17354e" font-family="DM Sans, Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="0.1">XiaoAI</text>
-          <text id="dashWebAdmin" x="164" y="66" fill="#4389e9" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
-          <line id="dashBrandLine1" x1="0" y1="87" x2="222" y2="87" stroke="#70b4ff" stroke-width="4" stroke-linecap="round" />
-          <line id="dashBrandLine2" x1="232" y1="87" x2="333" y2="87" stroke="#4389e9" stroke-width="4" stroke-linecap="round" />
+          <title id="dashboardBrandTitle">LibreVox WebAdmin</title>
+          <text x="0" y="66" fill="#17181c" font-family="DM Sans, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0.1">LibreVox</text>
+          <text id="dashWebAdmin" x="188" y="66" fill="#14508c" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
+          <line id="dashBrandLine1" x1="0" y1="87" x2="172" y2="87" stroke="#b9cde2" stroke-width="4" stroke-linecap="round" />
+          <line id="dashBrandLine2" x1="188" y1="87" x2="359" y2="87" stroke="#14508c" stroke-width="4" stroke-linecap="round" />
         </svg>
         <div class="admin-actions">
           <button class="toolbar-button" id="changePasswordButton" type="button" title="修改密码">
@@ -593,7 +715,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
               <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="cpuMeterTitle">
                 <title id="cpuMeterTitle">CPU 已用 --%，剩余 --%</title>
                 <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
-                <rect id="cpuUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#1d527e" />
+                <rect id="cpuUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#14508c" />
               </svg>
               <div class="storage-meta"><span><i class="legend-used"></i><span id="cpuUsedLabel">已用 --%</span></span><span id="cpuRemainingLabel">剩余 --%</span></div>
             </article>
@@ -605,7 +727,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
               <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="memoryMeterTitle">
                 <title id="memoryMeterTitle">内存已用 --%，剩余 --%</title>
                 <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
-                <rect id="memoryUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#315f9b" />
+                <rect id="memoryUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#2f6db3" />
               </svg>
               <div class="storage-meta"><span><i class="legend-used"></i><span id="memoryUsedLabel">已用 --MB</span></span><span id="memoryRemainingLabel">剩余 --MB</span></div>
             </article>
@@ -619,7 +741,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
               <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="tmpMeterTitle">
                 <title id="tmpMeterTitle">TMP 空间</title>
                 <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
-                <rect id="tmpUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#1d527e" />
+                <rect id="tmpUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#14508c" />
               </svg>
               <div class="storage-meta"><span><i class="legend-used"></i><span id="tmpUsedLabel">已用 …</span></span><span id="tmpRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
             </article>
@@ -631,7 +753,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
               <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="dataMeterTitle">
                 <title id="dataMeterTitle">DATA 空间</title>
                 <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
-                <rect id="dataUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#315f9b" />
+                <rect id="dataUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#2f6db3" />
               </svg>
               <div class="storage-meta"><span><i class="legend-used"></i><span id="dataUsedLabel">已用 …</span></span><span id="dataRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
             </article>
@@ -3127,7 +3249,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     loginPage.hidden = true;
     adminPage.hidden = false;
     poller.enable(true);
-    setLogText(consoleOutput, "[系统] 已登录 XiaoAI WebAdmin\n[系统] 等待脚本日志…");
+    setLogText(consoleOutput, "[系统] 已登录 LibreVox WebAdmin\n[系统] 等待脚本日志…");
     consoleCursors = {}; consoleCopyScripts.clear();
     openConsole();
     refreshStorage(); // 登录成功时获取一次 TMP/DATA 空间
