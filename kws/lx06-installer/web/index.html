@@ -3,51 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小爱音箱Pro LX06 一键刷机工具</title>
+<title>LibreVox LX06 安装工具</title>
 <style>
 :root{
-  --bg:#f4efe6;--paper:#fffaf3;--ink:#1d211f;--muted:#66706a;--line:#d8cfc1;
-  --soft:#efe7db;--accent:#c45c26;--accent-deep:#9a3f14;--good:#2f6b46;--bad:#a33b2d;
-  --shadow:0 10px 28px rgba(49,36,20,.08);--radius:14px;
+  --bg:#ffffff;--paper:#ffffff;--ink:#16233a;--muted:#5b6b80;--line:#d9e2ec;
+  --soft:#eef3f9;--accent:#14508c;--accent-deep:#0d3a68;--accent-soft:#e7f0f8;
+  --good:#2f6b46;--bad:#a33b2d;
+  --shadow:0 8px 24px rgba(20,80,140,.08);--radius:14px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
   font:15px/1.55 "Segoe UI","Microsoft YaHei UI","PingFang SC","Noto Sans SC",sans-serif}
 button,input{font:inherit}
 button{cursor:pointer}
-.shell{display:grid;grid-template-columns:1fr;height:100%;min-width:0;min-height:0}
+.shell{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;
+  padding:12px 26px;border-bottom:1px solid var(--line);background:var(--paper)}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand-mark{font-size:20px;font-weight:800;letter-spacing:.01em;color:var(--accent);white-space:nowrap}
+.brand-sub{padding-left:10px;border-left:1px solid var(--line);color:var(--muted);font-size:13px;white-space:nowrap}
+#footerStamp{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--soft);
+  color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
 .workspace{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0;min-height:0;background:var(--bg)}
 .content{min-width:0;min-height:0;overflow-x:hidden;overflow-y:scroll;overflow-anchor:none;padding:22px 26px 28px}
-.page{display:grid;gap:18px;min-width:0;max-width:1120px;margin:0 auto}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
-.head-copy{min-width:0;flex:1}
-.eyebrow{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.head h1{margin:4px 0 6px;font-size:28px;line-height:1.2;overflow-wrap:anywhere}
-.head p{margin:0;color:var(--muted);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
-.head-note{flex:0 1 auto;max-width:240px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere}
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;min-width:0}
-.flow-step{display:grid;grid-template-rows:auto 12px;gap:12px;align-items:stretch;min-width:0;padding:14px 16px 16px;border:1px solid transparent;border-radius:14px;background:transparent;color:var(--muted)}
+.page{display:grid;grid-template-columns:288px minmax(0,1fr);gap:18px;align-items:start;min-width:0;max-width:1200px;margin:0 auto}
+.sidebar{display:grid;gap:16px;min-width:0;align-content:start;position:sticky;top:0}
+.main-col{display:grid;gap:18px;min-width:0;align-content:start}
+.flow{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+.flow-step{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);grid-template-rows:auto 12px;column-gap:10px;row-gap:10px;align-items:center;min-width:0;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted)}
+.flow-step:not(:last-child)::after{content:"";position:absolute;left:26px;top:42px;bottom:-6px;width:2px;background:var(--line)}
 .flow-step.locked{opacity:.42;pointer-events:none;cursor:default}
 .flow-step.clickable{cursor:pointer;transition:background .12s ease,border-color .12s ease}
-.flow-step.clickable:hover{background:rgba(31,27,22,.045);border-color:var(--line)}
-.flow-step .label{display:flex;align-items:center;gap:10px;min-width:0;color:var(--muted)}
-.flow-step .label .n{flex:0 0 auto;min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:inline-grid;place-items:center;background:#efe7db;color:var(--ink);font-size:12px;font-weight:800;line-height:1;letter-spacing:.02em}
+.flow-step.clickable:hover{background:var(--soft);border-color:var(--line)}
+.flow-step .n{grid-column:1;grid-row:1;flex:0 0 auto;min-width:26px;height:26px;padding:0 8px;border-radius:999px;display:inline-grid;place-items:center;background:var(--soft);color:var(--ink);font-size:12px;font-weight:800;line-height:1;letter-spacing:.02em;position:relative;z-index:1}
+.flow-step .label{grid-column:2;grid-row:1;display:flex;align-items:center;gap:10px;min-width:0;color:var(--muted)}
 .flow-step .label strong{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.35;font-weight:700;overflow-wrap:anywhere;color:var(--ink)}
-.flow-step .bar{position:relative;height:12px;border-radius:999px;background:#ece5d9;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(49,36,20,.04)}
-.flow-step .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:#d6cdc0;transition:width .25s ease}
-.flow-step.active{background:#fff8f2;border-color:#f0d0ba}
+.flow-step .bar{grid-column:2;grid-row:2;position:relative;height:12px;border-radius:999px;background:#e6edf4;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(20,80,140,.05)}
+.flow-step .bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:inherit;background:#c3d2e2;transition:width .25s ease}
+.flow-step.active{background:var(--accent-soft);border-color:#bcd4ea}
 .flow-step.active .label{color:var(--accent-deep)}
-.flow-step.active .label .n{background:var(--accent);color:#fff}
+.flow-step.active .n{background:var(--accent);color:#fff}
 .flow-step.active .label strong{color:var(--accent-deep)}
-.flow-step.active .bar{background:#f6e0d1}
-.flow-step.active .bar i{background:linear-gradient(90deg,#e08a4f,var(--accent))}
-.flow-step.done{background:#f4faf6;border-color:#d2e6d8}
-.flow-step.done .label .n{background:var(--good);color:#fff}
+.flow-step.active .bar{background:#d3e2f0}
+.flow-step.active .bar i{background:linear-gradient(90deg,#4a86c2,var(--accent))}
+.flow-step.done{background:#eaf5ec;border-color:#c9dfd0}
+.flow-step.done .n{background:var(--good);color:#fff}
 .flow-step.done .label strong{color:#2a5b3d}
 .flow-step.done .bar{background:#dcefe3}
 .flow-step.done .bar i{background:linear-gradient(90deg,#6aa37c,var(--good))}
-.model-home-rule{display:flex;align-items:center;gap:10px;min-width:0;color:var(--muted);font-size:12px}
-.model-home-rule::before{content:"";width:28px;height:3px;flex:0 0 auto;border-radius:999px;background:var(--accent)}
+.device-card{min-width:0;padding:16px 18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+.device-card h3{margin:0 0 6px;font-size:14px;line-height:1.3}
+.device-row{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--line)}
+.device-row:last-of-type{border-bottom:0}
+.device-row .k{font-size:13px;color:var(--muted)}
+.device-row .v{font-size:13px;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .panel{min-width:0;padding:22px 22px 24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
 .panel[hidden]{display:none!important}
 .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px;min-width:0}
@@ -55,16 +64,16 @@ button{cursor:pointer}
 .panel-head p,.hint{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .badge{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700;white-space:nowrap}
 .badge.ok{background:#e7f5ec;color:var(--good)}
-.badge.warn{background:#fff1e8;color:var(--accent-deep)}
+.badge.warn{background:var(--accent-soft);color:var(--accent-deep)}
 .badge.bad{background:#fdeceb;color:var(--bad)}
-.feedback{margin-top:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.feedback{margin-top:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#f7fafc;color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .feedback[hidden]{display:none!important}
-.feedback.info{border-color:#d8cfc1;background:#fbf7f0;color:var(--muted)}
+.feedback.info{border-color:var(--line);background:#f7fafc;color:var(--muted)}
 .feedback.success{border-color:#c9dfd0;background:#f3faf5;color:#2a5b3d}
-.feedback.pending{border-color:#f0d0ba;background:#fff8f2;color:var(--accent-deep)}
+.feedback.pending{border-color:#bcd4ea;background:var(--accent-soft);color:var(--accent-deep)}
 .feedback.error{border-color:#e7b4ad;background:#fff5f3;color:var(--bad)}
-#flashFeedback{height:68px;overflow-y:auto}
-.driver-preflight{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;min-height:128px;padding:22px;border:1px solid var(--line);border-radius:14px;background:#fbf7f0}
+#flashFeedback{min-height:44px}
+.driver-preflight{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;min-height:128px;padding:22px;border:1px solid var(--line);border-radius:14px;background:#f7fafc}
 .driver-preflight.ready{border-color:#c9dfd0;background:#f3faf5}
 .driver-preflight strong{display:block;font-size:15px}
 .driver-preflight .hint{margin-top:6px}
@@ -72,11 +81,11 @@ button{cursor:pointer}
 .driver-next-row{display:block;margin-top:14px;width:100%}
 .driver-next{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;font-size:15px;font-weight:800;letter-spacing:.02em}
 .firmware-grid{display:grid;grid-template-columns:1fr;gap:16px;min-width:0}
-.firmware-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;min-height:132px;padding:24px 22px;border:1px solid var(--line);border-radius:14px;background:#fffdf9}
-.firmware-card.recommend{border-color:#f1c5ad;background:linear-gradient(180deg,#fffaf4,#fff7f1)}
+.firmware-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;min-height:132px;padding:24px 22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.firmware-card.recommend{border-color:#8fb4d6;background:linear-gradient(180deg,#ffffff,#f2f7fc)}
 .firmware-card.sshroot{border-color:#bfd9c8;background:linear-gradient(180deg,#f7fbf7,#f1f8f3)}
-.firmware-card.recommend:before{content:"官方";position:absolute;top:14px;right:22px;height:24px;padding:0 10px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:#6d7b74}
-.firmware-card.sshroot:before{content:"推荐 · SSH";position:absolute;top:14px;right:22px;height:24px;padding:0 10px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:var(--good)}
+.firmware-card.recommend:before{content:"官方";position:absolute;top:14px;right:22px;height:24px;padding:0 10px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:#66788e}
+.firmware-card.sshroot:before{content:"推荐 · SSH";position:absolute;top:14px;right:22px;height:24px;padding:0 10px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800;background:var(--accent)}
 .firmware-card h2{margin:0 40px 8px 0;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
 .firmware-card p{margin:0;color:#4d514e;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 .firmware-meta{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.5}
@@ -84,14 +93,14 @@ button{cursor:pointer}
 .firmware-card .btn{min-width:118px;height:44px}
 .firmware-card.sshroot{grid-template-columns:1fr;align-items:start;gap:14px}
 .firmware-card.sshroot .btn{width:100%;justify-content:center}
-.modal{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(29,33,31,.42);z-index:40}
+.modal{position:fixed;inset:0;display:none;place-items:center;padding:18px;background:rgba(22,35,58,.42);z-index:40}
 .modal.show{display:grid}
 .dialog{width:min(520px,100%);max-height:min(90vh,720px);overflow:auto;padding:20px;border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
 .dialog h3{margin:0 0 8px;font-size:20px;line-height:1.3;overflow-wrap:anywhere}
 .dialog p{margin:4px 0 0;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
 .dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:16px}
-.status-card{display:grid;gap:18px;min-width:0;min-height:200px;padding:24px 22px;border:1px solid var(--line);border-radius:14px;background:#fffdf9}
-.status-card.waiting{box-shadow:inset 0 0 0 1px rgba(196,92,38,.12)}
+.status-card{display:grid;gap:18px;min-width:0;min-height:200px;padding:24px 22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.status-card.waiting{box-shadow:inset 0 0 0 1px rgba(20,80,140,.12)}
 .status-card.failed{border-color:#e7b4ad;background:#fff5f3}
 .status-card.complete{border-color:#c9dfd0;background:#f3faf5}
 .status-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
@@ -103,10 +112,11 @@ button{cursor:pointer}
 .percent-box b{display:block;font-size:24px;line-height:1}
 .percent-box small{color:var(--muted);font-size:11px}
 .stages{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;min-width:0}
-.stage{min-width:0;padding:8px 6px;border:1px solid #e8dfd2;border-radius:999px;background:var(--soft);color:var(--muted);text-align:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s ease,border-color .2s ease,color .2s ease}
-.stage.active{border-color:#f0d0ba;background:#fff8f2;color:var(--accent-deep)}
+.stage{min-width:0;padding:8px 6px;border:1px solid #e2e9f1;border-radius:999px;background:var(--soft);color:var(--muted);text-align:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.stage.active{border-color:#bcd4ea;background:var(--accent-soft);color:var(--accent-deep)}
 .stage.done{border-color:#d2e6d8;background:#f4faf6;color:#2a5b3d}
-.log-box{height:180px;min-height:180px;max-height:180px;overflow:auto;overflow-anchor:none;margin-top:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#1d211f;color:#e8e2d6;font:12px/1.6 ui-monospace,Consolas,"Microsoft YaHei UI",monospace;white-space:pre-wrap;word-break:break-all}
+.log-box{height:180px;min-height:180px;max-height:180px;overflow:auto;overflow-anchor:none;margin-top:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#16233a;color:#e8eef5;font:12px/1.6 ui-monospace,Consolas,"Microsoft YaHei UI",monospace;white-space:pre-wrap;word-break:break-all}
+.log-panel .log-box{height:220px;min-height:220px;max-height:220px}
 .ssh-note{margin-top:14px;padding:12px 14px;border:1px dashed #bfd9c8;border-radius:12px;background:#f3faf5;color:#2a5b3d;font-size:13px;line-height:1.6}
 .ssh-note code{font-family:ui-monospace,Consolas,monospace;background:#e7f5ec;padding:1px 6px;border-radius:6px}
 .ssh-fixed-note{margin-top:2px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px 14px}
@@ -116,17 +126,17 @@ button{cursor:pointer}
 .ssh-fixed-row .v{font-size:15px;font-weight:800;color:#1c211f;font-family:ui-monospace,Consolas,monospace;word-break:break-all;text-align:right}
 .ssh-fixed-tip{margin:10px 0 12px;font-size:13px;line-height:1.65;color:#4a524e}
 .ssh-fixed-tip code{font-family:ui-monospace,Consolas,monospace;background:#f1f3f1;padding:1px 6px;border-radius:6px;font-weight:700}
-.wipe-row{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:13px 15px;border:1px solid #e3c9a8;border-radius:12px;background:#fffaf3}
-.wipe-row input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:#c45c26;flex:none;cursor:pointer}
+.wipe-row{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:#f7fafc}
+.wipe-row input[type=checkbox]{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
 .wipe-text{font-size:13px;line-height:1.55;color:#3f4642}
 .wipe-text b{font-size:14px;color:#1c211f}
 .wipe-text small{display:block;margin-top:3px;color:var(--muted)}
 .wipe-done{height:62px;overflow-y:auto;margin-top:0;padding:10px 13px;border-radius:10px;font-size:13px;font-weight:600;line-height:1.5}
 .wipe-done.yes{border:1px solid #c9dfd0;background:#f3faf5;color:#2a5b3d}
-.wipe-done.no{border:1px dashed #e8dfd2;background:#fffdf9;color:var(--muted)}
+.wipe-done.no{border:1px dashed #e2e9f1;background:#fff;color:var(--muted)}
 .wipe-done.warning{border:1px solid #e7b4ad;background:#fff5f3;color:var(--bad)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:700;white-space:nowrap}
-.btn:hover{background:#faf6f0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;white-space:nowrap}
+.btn:hover{background:#f2f6fb}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn.primary{border-color:var(--accent);background:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent-deep)}
@@ -135,56 +145,59 @@ button{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);max-width:min(520px,calc(100vw - 24px));padding:11px 15px;border:1px solid #b7d7c1;border-radius:12px;background:#e7f5ec;color:var(--good);opacity:0;pointer-events:none;transition:.2s ease;z-index:50;overflow-wrap:anywhere;text-align:center;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.bad{border-color:#e7b4ad;background:#fdeceb;color:var(--bad)}
-.footer{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;min-height:34px;padding:4px 22px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;min-width:0}
-.footer-copy{flex:1 1 180px;min-width:0}
-#footerStamp{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px 12px;min-height:34px;padding:4px 22px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;min-width:0}
 .footer-scale{display:flex;align-items:center;flex:0 1 auto;flex-wrap:wrap;gap:6px;min-width:0}
 .footer-scale-label{color:var(--muted);font-size:12px;font-weight:700}
 .zoom-presets{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
 .zoom-preset{appearance:none;min-width:34px;height:26px;margin:0;padding:0 7px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;transition:background .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease}
-.zoom-preset:hover{border-color:#dfad8d;background:#fff2e9;color:var(--accent-deep)}
-.zoom-preset[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(93,48,23,.16)}
+.zoom-preset:hover{border-color:#8fb4d6;background:#eef4fa;color:var(--accent-deep)}
+.zoom-preset[aria-pressed="true"],.zoom-preset.selected{border-color:var(--accent);background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(13,58,104,.16)}
 .zoom-preset:focus-visible{position:relative;z-index:1;outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){
+  .page{grid-template-columns:1fr}
+  .sidebar{position:static}
+  .flow{padding:8px}
+}
 @media (max-width:640px){
-  .head{flex-direction:column}
-  .flow{grid-template-columns:1fr}
   .firmware-card{grid-template-columns:1fr}
   .firmware-card .btn{width:100%}
   .stages{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
   .stage{font-size:10px;padding:6px 3px}
   .panel{padding:16px}
+  .topbar{padding:10px 16px}
+  .content{padding:16px}
 }
 </style>
 </head>
 <body>
 <div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">LibreVox</span><span class="brand-sub">LX06 安装工具</span></div>
+    <span id="footerStamp">DB_COOPER</span>
+  </header>
   <main class="workspace">
     <div class="content">
       <section class="page">
-        <div class="head">
-          <div class="head-copy">
-            <div class="eyebrow">XiaoAI speakers</div>
-            <h1>系统刷写 · 小爱音箱Pro LX06</h1>
-            <p>按 驱动检测 → 选择刷机包 → 刷机 三步操作；刷机包与 Amlogic USB 驱动都在软件同一目录。</p>
-          </div>
-          <div class="head-note">第 1 步驱动正常后，才能开始刷机</div>
-        </div>
-
+        <aside class="sidebar">
         <div class="flow" id="flashFlow">
-          <div class="flow-step active clickable" data-flash-step="1" onclick="goFlashStep(1)"><div class="label"><span class="n">1</span><strong>驱动检测</strong></div><div class="bar"><i></i></div></div>
-          <div class="flow-step clickable" data-flash-step="2" onclick="goFlashStep(2)"><div class="label"><span class="n">2</span><strong>选择刷机包</strong></div><div class="bar"><i></i></div></div>
-          <div class="flow-step" data-flash-step="3"><div class="label"><span class="n">3</span><strong>刷写进度</strong></div><div class="bar"><i></i></div></div>
+          <div class="flow-step active" data-step-display="1"><span class="n">1</span><div class="label"><strong>连接设备</strong></div><div class="bar"><i></i></div></div>
+          <div class="flow-step active clickable" data-flash-step="1" onclick="goFlashStep(1)"><span class="n">2</span><div class="label"><strong>安装驱动</strong></div><div class="bar"><i></i></div></div>
+          <div class="flow-step clickable" data-flash-step="2" onclick="goFlashStep(2)"><span class="n">3</span><div class="label"><strong>选择固件</strong></div><div class="bar"><i></i></div></div>
+          <div class="flow-step" data-flash-step="3"><span class="n">4</span><div class="label"><strong>刷机</strong></div><div class="bar"><i></i></div></div>
+          <div class="flow-step" data-step-display="5"><span class="n">5</span><div class="label"><strong>完成</strong></div><div class="bar"><i></i></div></div>
         </div>
-
-        <div class="model-home-rule">驱动检测/安装 → 选择刷机包 → 刷机</div>
-
-        <div class="feedback info" id="flashFeedback" aria-live="polite">正在检测 Amlogic USB 驱动，请稍候…</div>
-
-        <!-- Step 1: driver -->
-        <section class="panel" id="flashDriverPanel" data-flash-panel="1">
+        <div class="device-card">
+          <h3>已连接设备</h3>
+          <div class="device-row"><span class="k">型号</span><span class="v">小米 AI 音箱 LX06</span></div>
+          <div class="device-row"><span class="k">连接方式</span><span class="v">USB · 刷机模式</span></div>
+        </div>
+        </aside>
+        <div class="main-col">
+          <div class="feedback info" id="flashFeedback" aria-live="polite">正在检测 Amlogic USB 驱动，请稍候…</div>
+<section class="panel" id="flashDriverPanel" data-flash-panel="1">
           <div class="panel-head">
             <div>
-              <h2>第 1 步 · Amlogic USB 驱动</h2>
+              <h2>第 2 步 · Amlogic USB 驱动</h2>
               <p>刷机使用 Amlogic Flash Tool 的 WorldCup（libusb）驱动。驱动未就绪时，选择刷机包按钮会保持禁用。</p>
               <p>普通方式打开本软件即可。点击“安装驱动”后，在 Windows 管理员授权弹窗中选择“是”；标准用户需要管理员账号。没有看到弹窗时，请检查任务栏；远程桌面用户请同时检查本机屏幕。</p>
             </div>
@@ -209,33 +222,22 @@ button{cursor:pointer}
             <p>依次选「疑难解答 → 高级选项 → 启动设置 → 重启」，再按 7 或 F7。进入 Windows 后重新打开本工具，点击「安装驱动」。这次选择只在本次启动有效。</p>
             <button class="btn" id="flashDriverRecoveryOpen" onclick="openFlashDriverRecovery()">打开 Windows 恢复设置</button>
           </details>
-          <details id="flashDriverLogs" style="margin-top:16px">
-            <summary>安装与检测日志</summary>
-            <div class="actions" style="justify-content:flex-end;margin:8px 0">
-              <button class="btn ghost" onclick="copyLogs()">复制日志</button>
-            </div>
-            <div class="log-box" id="driverLogBox">（暂无日志）</div>
+          <!-- 日志只在右侧“运行日志”面板显示一次；此处保留 #flashDriverLogs / #driverLogBox
+               供 JS 写入（renderLogBox 同时写两个日志框），不重复展示。 -->
+          <details id="flashDriverLogs" hidden>
+            <div class="log-box" id="driverLogBox" hidden>（暂无日志）</div>
           </details>
         </section>
 
-        <!-- Step 2: firmware -->
-        <section class="panel" id="flashFirmwarePanel" hidden data-flash-panel="2">
+<section class="panel" id="flashFirmwarePanel" hidden data-flash-panel="2">
           <div class="panel-head">
             <div>
-              <h2>第 2 步 · 选择刷机包</h2>
+              <h2>第 3 步 · 选择刷机包</h2>
               <p>两种刷机包都会覆盖 system0 分区。用户数据只有勾选「清空 DATA」才会擦除，不勾选则原样保留。写入期间请勿拔线。</p>
             </div>
             <button class="btn ghost" id="flashBackToDriver" onclick="setFlashStep(1)">返回驱动检测</button>
           </div>
           <div class="firmware-grid" id="firmwareGrid">
-            <article class="firmware-card firmware-option" data-pkg="official">
-              <div>
-                <h2>官方固件</h2>
-                <p>基于官方 1.94.13。不含 SSH 和 Web88，保留官方使用方式。</p>
-                <div class="firmware-meta" data-meta="official"></div>
-              </div>
-              <button class="btn" data-start="official" onclick="openFlash('official')">开始刷机</button>
-            </article>
             <article class="firmware-card firmware-option recommend sshroot" data-pkg="official-ssh">
               <div>
                 <h2>官方固件 + SSH</h2>
@@ -244,14 +246,21 @@ button{cursor:pointer}
               </div>
               <button class="btn primary" data-start="official-ssh" onclick="openFlash('official-ssh')">开始刷机</button>
             </article>
+            <article class="firmware-card firmware-option" data-pkg="official">
+              <div>
+                <h2>官方固件</h2>
+                <p>基于官方 1.94.13。不含 SSH 和 Web88，保留官方使用方式。</p>
+                <div class="firmware-meta" data-meta="official"></div>
+              </div>
+              <button class="btn" data-start="official" onclick="openFlash('official')">开始刷机</button>
+            </article>
           </div>
         </section>
 
-        <!-- Step 3: progress -->
-        <section class="panel" id="flashProgressPanel" hidden data-flash-panel="3">
+<section class="panel" id="flashProgressPanel" hidden data-flash-panel="3">
           <div class="panel-head">
             <div>
-              <h2>第 3 步 · 刷写进度</h2>
+              <h2>第 4 步 · 刷写进度</h2>
               <p>开始后：① 先插 USB 数据线 ② 再给小爱断电重上电。刷写完成后程序自动让小爱重启（U-Boot 复位），设备自动进入新系统，无需拔线。</p>
             </div>
             <div class="actions">
@@ -283,21 +292,26 @@ button{cursor:pointer}
               <div class="ssh-note" id="sshNote" hidden></div>
             </div>
           </div>
-          <div style="margin-top:16px">
-            <div class="actions" style="justify-content:space-between;margin-bottom:8px">
-              <strong style="font-size:13px;color:var(--muted)">刷机日志</strong>
-              <button class="btn ghost" style="min-height:32px" onclick="copyLogs()">复制日志</button>
-            </div>
-            <div class="log-box" id="logBox">（暂无日志）</div>
-          </div>
         </section>
+
+        <!-- 常驻面板：运行日志（分步面板切换时始终可见；#logBox 由 renderLogBox 写入） -->
+        <section class="panel log-panel">
+          <div class="panel-head">
+            <div>
+              <h2>运行日志</h2>
+              <p>驱动检测与刷机过程的实时日志，与上方进度同步滚动。</p>
+            </div>
+            <div class="actions">
+              <button class="btn ghost" onclick="copyLogs()">复制日志</button>
+            </div>
+          </div>
+          <div class="log-box" id="logBox">（暂无日志）</div>
+        </section>
+        </div>
       </section>
     </div>
 
     <footer class="footer">
-      <div class="footer-copy">
-        <span id="footerStamp">DB_COOPER</span>
-      </div>
       <div class="footer-scale" aria-label="页面缩放">
         <span class="footer-scale-label">界面缩放</span>
         <div class="zoom-presets" id="pageZoomPresets" role="group" aria-label="页面缩放，选择 75% 到 200% 的预设">
@@ -426,6 +440,24 @@ function updateFlashFlow(){
     const bar=el.querySelector('.bar i');
     if(bar){bar.style.width=isDone?'100%':(isActive?(Math.round(step*100/3)+'%'):'0%')}
   });
+  // 5-step display: step 1 (connect) and step 5 (finish) are display-only
+  // (no data-flash-step / no onclick); they mirror existing flash state.
+  const stepConnect=document.querySelector('[data-step-display="1"]');
+  if(stepConnect){
+    const connectDone=drvReady||flashActive()||done;
+    stepConnect.classList.toggle('done',connectDone);
+    stepConnect.classList.toggle('active',!connectDone);
+    const connectBar=stepConnect.querySelector('.bar i');
+    if(connectBar)connectBar.style.width=connectDone?'100%':'0%';
+  }
+  const stepFinish=document.querySelector('[data-step-display="5"]');
+  if(stepFinish){
+    const finishDone=done&&flashStatus&&flashStatus.flash&&flashStatus.flash.phase==='done';
+    stepFinish.classList.toggle('done',finishDone);
+    stepFinish.classList.toggle('active',false);
+    const finishBar=stepFinish.querySelector('.bar i');
+    if(finishBar)finishBar.style.width=finishDone?'100%':'0%';
+  }
 }
 
 function renderDriver(driver){
@@ -740,12 +772,8 @@ function renderPackageMeta(packages, initApps){
     const el=document.querySelector('.firmware-meta[data-meta="'+p.id+'"]');
     if(!el)return;
     const mb=p.size?(p.size/1048576).toFixed(1):'?';
-    const sha=p.sha256||'计算中…';
-    let html=present(p)?('大小 '+mb+' MB<br>SHA256 <code style="overflow-wrap:anywhere;white-space:normal;user-select:text">'+sha+'</code>'):'<span style="color:var(--bad)">固件缺失</span>';
-    if(present(p)){
-      const ver=p.version?p.version.replace(/^user-/,'').replace(/-release$/,''):'';
-      if(ver)html+='<br>版本 <b>'+ver+'</b>';
-    }
+    /* LibreVox 1.0.0：只向客户显示大小，不渲染版本/SHA256（API 数据与刷机逻辑不动） */
+    let html=present(p)?('大小 '+mb+' MB'):'<span style="color:var(--bad)">固件缺失</span>';
     if(p.id==='official-ssh'&&present(p)){
       const n=(initApps||[]).length;
       html+='<br>开机自启：'+(n?('将安装 '+n+' 个程序（'+(initApps||[]).map(a=>a.name).join('、')+'）'):'把 .sh / 可执行程序放入 init-apps/ 文件夹即可开机自启');

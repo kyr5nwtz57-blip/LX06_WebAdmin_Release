@@ -3,9 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f5f9fc" />
-    <meta name="description" content="XiaoAI WebAdmin 登录页" />
-    <title>XiaoAI WebAdmin</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="LibreVox WebAdmin 登录页" />
+    <title>LibreVox WebAdmin</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -515,19 +515,167 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .ww-link { max-width: 100%; }
 }
     </style>
+<!-- LibreVox theme — presentation only (A 版白底 + 海军蓝 #14508C，2026-11-28 定版) -->
+<style>
+/* ================= LibreVox theme — presentation only =================
+   A 版白底 + 海军蓝 #14508C（2026-11-28 定版，demo: webadmin-ui-she-ji-demo）。
+   规则：只改颜色 / 间距 / 圆角 / 布局；不改任何元素 id、JS 逻辑、接口字段名。
+   本块集中全部视觉改动，放在原 <style> 之后（同优先级、后来者胜）；
+   上游更新 index.html 时视觉改动只落在本块，功能代码不受影响。 */
+:root {
+  --ink: #17181c;
+  --muted: #8a8f98;
+  --line: #e8e8ec;
+  --blue: #14508c;
+  --blue-light: #2f6db3;
+  --paper: #ffffff;
+  --panel: #fbfbfc;
+  --navy: #14508c;
+  --navy-soft: rgba(20, 80, 140, .07);
+  --navy-line: rgba(20, 80, 140, .22);
+  --ink-soft: #3c4048;
+  --line-soft: #eeeef1;
+  --ok: #30c759;
+}
+body { background: #ffffff; }
+.login-page, .admin-page {
+  background-color: #ffffff;
+  background-image: radial-gradient(120% 46% at 50% -6%, rgba(20, 80, 140, .07), rgba(255, 255, 255, 0) 62%);
+}
+/* 卡片：白底 #fbfbfc、20px 圆角、细边框 */
+.storage-card, .upload-panel, .core-panel, .console-panel, .apps-panel {
+  border-color: #e8e8ec;
+  border-radius: 20px;
+  background: #fbfbfc;
+  box-shadow: 0 8px 22px rgba(20, 30, 50, .04);
+}
+.storage-card:hover { border-color: var(--navy-line); background: #ffffff; box-shadow: 0 10px 24px rgba(20, 30, 50, .06); }
+.storage-card:focus-visible { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12), 0 10px 24px rgba(20, 30, 50, .06); }
+.storage-card.is-refreshing { border-color: var(--navy-line); }
+.resource-card:hover { border-color: #e8e8ec; background: #fbfbfc; box-shadow: 0 8px 22px rgba(20, 30, 50, .04); }
+/* 标题与辅助文字 */
+.storage-label, .panel-kicker { color: #9a9ea8; letter-spacing: .14em; }
+.storage-heading h2, .panel-heading h2, .console-heading h2 { color: var(--ink); }
+.storage-heading strong { color: var(--ink-soft); }
+.storage-meta, .file-name, .empty-note, .version, .admin-footer, .login-hint { color: #9a9ea8; }
+.version-separator { color: #c9ced6; }
+.form-message { color: #71757f; }
+.form-message.success { color: #1d9e4b; }
+.dialog-hint, .dialog-field, .ww-feedback, .ww-cfg-row, .extension-status-label, #extensionMessage { color: #71757f; }
+#extensionDescription { color: #71757f; }
+.log-size, .log-message { color: #9a9ea8; }
+.app-meta, .app-deployed { color: #9a9ea8; }
+.app-size { color: #71757f; }
+.run-check { color: #71757f; }
+/* 按钮：主按钮海军蓝实底 + 胶囊圆角；次按钮白底细边框 */
+.login-button { background: var(--navy); border-radius: 999px; box-shadow: 0 10px 22px rgba(20, 80, 140, .28); }
+.login-button:active { box-shadow: 0 6px 14px rgba(20, 80, 140, .22); }
+.toolbar-button { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; box-shadow: none; }
+.toolbar-button:hover { border-color: var(--navy-line); color: var(--navy); background: #ffffff; }
+.upload-button { border-color: var(--navy-line); border-radius: 999px; color: var(--navy); background: var(--navy-soft); }
+.upload-button:hover { border-color: var(--navy); background: rgba(20, 80, 140, .12); }
+.upload-button:focus-visible { outline-color: var(--navy); }
+.upload-filename.has-file { color: var(--navy); }
+.dialog-button { border-radius: 999px; }
+.dialog-button-primary { border-color: var(--navy); background: var(--navy); box-shadow: 0 8px 16px rgba(20, 80, 140, .2); }
+.dialog-button-secondary { border-color: #e6e6ea; color: var(--ink-soft); background: #fbfbfc; }
+.dialog-button-secondary:hover { border-color: var(--navy-line); color: var(--navy); }
+.dialog-close { border-color: #e6e6ea; border-radius: 999px; background: #fbfbfc; }
+.dialog-close:hover { border-color: var(--navy-line); color: var(--navy); }
+.mini-btn { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; }
+.mini-btn:hover { border-color: var(--navy-line); color: var(--navy); background: #ffffff; }
+.mini-btn.danger:hover { border-color: #e8b4b0; color: #b3261e; }
+.clear-button { border-color: #e6e6ea; border-radius: 999px; color: var(--ink-soft); background: #fbfbfc; }
+.clear-button:hover { color: var(--navy); border-color: var(--navy-line); }
+/* 输入框 */
+.password-field { border-color: #e6e6ea; border-radius: 14px; background: #fbfbfc; box-shadow: 0 7px 21px rgba(20, 30, 50, .04); }
+.password-field:focus-within { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+.password-field > svg { stroke: #9a9ea8; }
+.toggle-password { color: #9a9ea8; }
+.dialog-field input, .ww-input, .ww-link, .extension-input, .upgrade-error-log textarea, .ww-advanced .p05-row input[type="number"] { border-color: #e6e6ea; border-radius: 12px; background: #fbfbfc; }
+.dialog-field input:focus, .ww-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+#extensionFields .extension-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(20, 80, 140, .12); }
+#extensionFields .extension-input { color: var(--ink); }
+#extensionFields .dialog-field > span { color: #71757f; }
+input[type="range"] { accent-color: var(--navy); }
+.extension-slider input[type="range"] { accent-color: var(--navy); }
+/* 弹窗 */
+.password-dialog, .log-dialog, .core-dialog { border-color: #e8e8ec; border-radius: 20px; }
+#extensionModal .dialog-heading { border-bottom-color: var(--line-soft); background: #fbfbfc; }
+#extensionActions { border-top-color: var(--line-soft); }
+#extensionActions .extension-save { border-color: var(--navy-line); color: var(--navy); background: var(--navy-soft); }
+#extensionActions .extension-save:hover { border-color: var(--navy); background: rgba(20, 80, 140, .12); }
+#extensionSteps li[data-current="true"] { background: var(--navy-soft); color: var(--navy); }
+.extension-result { border-color: #e8e8ec; background: #fbfbfc; }
+/* 列表行与分组 */
+.app-row, .ww-rec-line, .ww-advanced-card, .ww-diagnostic-entry, .extension-slider, .extension-switch, .extension-segments, .extension-group { border-color: var(--line-soft); background: #fbfbfc; border-radius: 14px; }
+.ww-history { border: 1px solid #e8e8ec; border-radius: 12px; background: #fbfbfc; }
+.extension-group > summary { color: var(--ink-soft); }
+.extension-slider-value, .extension-slider-scale { color: #9a9ea8; }
+.extension-segments button { color: #71757f; }
+.extension-segments button[aria-pressed="true"] { color: var(--navy); background: #ffffff; border-color: var(--navy-line); }
+.extension-switch { color: #71757f; }
+.extension-switch-track { background: #e0e0e5; }
+.extension-switch[aria-checked="true"] { color: #1d9e4b; }
+.extension-switch[aria-checked="true"] .extension-switch-track { background: var(--ok); }
+.extension-center { color: var(--navy); background: var(--navy-soft); }
+.auto-check input:checked + .auto-check-box { background: var(--ok); border-color: var(--ok); }
+/* 状态与指示 */
+.legend-used, .storage-card-tmp .legend-used, .resource-card-cpu .legend-used, .resource-card-memory .legend-used { background: var(--navy); }
+.resource-card .storage-heading strong { color: var(--navy); }
+.storage-card:hover .storage-refresh { stroke: var(--navy); }
+.storage-card.is-refreshing .storage-refresh { stroke: var(--navy); }
+.app-resident { color: var(--navy); background: var(--navy-soft); border-color: var(--navy-line); }
+.console-target { color: var(--navy); background: var(--navy-soft); }
+.connection-status { color: #1d9e4b; }
+.connection-status i { background: var(--ok); box-shadow: 0 0 0 3px rgba(48, 199, 89, .14); }
+.core-row { border-color: var(--line-soft); background: #fbfbfc; border-radius: 12px; color: var(--ink-soft); }
+.core-row b { color: var(--ink); }
+.core-row.ok b { color: #1d9e4b; }
+/* 日志 / 代码区 */
+.console-output, .log-body, .core-dialog-body, .syslog-pre { border-color: #e8e8ec; background: #fbfbfc; }
+.console-output::-webkit-scrollbar-thumb, .log-body::-webkit-scrollbar-thumb, .core-dialog-body::-webkit-scrollbar-thumb { background: #c9d4de; }
+</style>
+<!-- LibreVox layout — desktop two-column (librevox-layout 分支，2026-11-28)：只改布局，不动 id/JS/接口 -->
+<style>
+/* ================= LibreVox layout — desktop two-column =================
+   结构：左主区（唤醒词 / 脚本维护 / 日志跟踪）+ 右侧栏（设备状态，372px）。
+   去重：资源、服务状态、运行时间只在右侧栏；改密码/升级/重启/退出只在顶栏；
+   日志入口只剩「查看日志」一个（崩溃记录并入日志弹窗的双页签，入口按钮保留在 DOM 中但隐藏）。 */
+.admin-header, .admin-content.layout-desktop, .admin-footer { width: min(100%, 1240px); }
+.admin-content.layout-desktop { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 14px; align-items: start; }
+.layout-main { display: flex; min-width: 0; flex-direction: column; gap: 14px; }
+.layout-side { min-width: 0; }
+.layout-side .core-panel { position: sticky; top: 12px; }
+.device-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--navy-line); border-radius: 999px; color: var(--navy); background: var(--navy-soft); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.device-chip i { width: 6px; height: 6px; border-radius: 50%; background: #30c759; box-shadow: 0 0 0 3px rgba(48, 199, 89, .14); }
+.core-head-tools { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+.core-head-tools .file-name { max-width: none; }
+.core-panel .panel-heading { align-items: center; }
+.ww-state-pill { display: inline-flex; align-items: center; gap: 6px; max-width: none; padding: 4px 10px; border-radius: 999px; color: #1d7a3d; background: rgba(48, 199, 89, .12); font-weight: 700; white-space: nowrap; }
+.ww-state-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #30c759; }
+.log-tabs { display: flex; gap: 4px; margin-top: 12px; padding: 3px; border-radius: 999px; background: #f1f2f5; }
+.log-tab { flex: 1; min-height: 32px; border: 0; border-radius: 999px; color: #6b7280; background: transparent; font-size: 12px; font-weight: 700; cursor: pointer; }
+.log-tab.active { color: #fff; background: var(--navy); box-shadow: 0 2px 8px rgba(20, 80, 140, .25); }
+@media (max-width: 900px) {
+  .admin-content.layout-desktop { grid-template-columns: minmax(0, 1fr); }
+  .layout-side .core-panel { position: static; }
+}
+</style>
+
   </head>
   <body>
     <main class="login-page" id="loginPage">
       <section class="login-panel" aria-labelledby="pageTitle">
         <svg class="brand-mark" viewBox="0 0 430 100" role="img" aria-labelledby="brandTitle brandDesc" preserveAspectRatio="xMinYMid meet">
-          <title id="brandTitle">XiaoAI WebAdmin</title>
-          <desc id="brandDesc">XiaoAI WebAdmin wordmark with a two-tone underline</desc>
-          <text x="0" y="66" fill="#17354e" font-family="DM Sans, Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="0.1">XiaoAI</text>
-          <text x="164" y="66" fill="#4389e9" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
-          <line x1="0" y1="87" x2="222" y2="87" stroke="#70b4ff" stroke-width="4" stroke-linecap="round" />
-          <line x1="232" y1="87" x2="333" y2="87" stroke="#4389e9" stroke-width="4" stroke-linecap="round" />
+          <title id="brandTitle">LibreVox WebAdmin</title>
+          <desc id="brandDesc">LibreVox WebAdmin wordmark with a two-tone underline</desc>
+          <text x="0" y="66" fill="#17181c" font-family="DM Sans, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0.1">LibreVox</text>
+          <text x="188" y="66" fill="#14508c" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
+          <line x1="0" y1="87" x2="172" y2="87" stroke="#b9cde2" stroke-width="4" stroke-linecap="round" />
+          <line x1="188" y1="87" x2="359" y2="87" stroke="#14508c" stroke-width="4" stroke-linecap="round" />
         </svg>
-        <h1 class="sr-only" id="pageTitle">XiaoAI WebAdmin</h1>
+        <h1 class="sr-only" id="pageTitle">LibreVox WebAdmin</h1>
         <form class="login-form" id="loginForm" novalidate>
           <label class="sr-only" for="password">访问密码</label>
           <div class="password-field">
@@ -543,7 +691,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         </form>
       </section>
       <footer class="version" aria-label="版本与版权信息">
-        <span>DB_COOPER</span>
+        <span>LibreVox</span>
         <span class="version-separator" aria-hidden="true">·</span>
         <span id="fwver-main">…</span>
       </footer>
@@ -552,12 +700,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     <main class="admin-page" id="adminPage" hidden>
       <header class="admin-header">
         <svg class="dashboard-logo" viewBox="0 0 430 100" role="img" aria-labelledby="dashboardBrandTitle" preserveAspectRatio="xMinYMid meet">
-          <title id="dashboardBrandTitle">XiaoAI WebAdmin</title>
-          <text x="0" y="66" fill="#17354e" font-family="DM Sans, Arial, sans-serif" font-size="49" font-weight="700" letter-spacing="0.1">XiaoAI</text>
-          <text id="dashWebAdmin" x="164" y="66" fill="#4389e9" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
-          <line id="dashBrandLine1" x1="0" y1="87" x2="222" y2="87" stroke="#70b4ff" stroke-width="4" stroke-linecap="round" />
-          <line id="dashBrandLine2" x1="232" y1="87" x2="333" y2="87" stroke="#4389e9" stroke-width="4" stroke-linecap="round" />
+          <title id="dashboardBrandTitle">LibreVox WebAdmin</title>
+          <text x="0" y="66" fill="#17181c" font-family="DM Sans, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0.1">LibreVox</text>
+          <text id="dashWebAdmin" x="188" y="66" fill="#14508c" font-family="DM Sans, Arial, sans-serif" font-size="33" font-weight="500" letter-spacing="0.1">WebAdmin</text>
+          <line id="dashBrandLine1" x1="0" y1="87" x2="172" y2="87" stroke="#b9cde2" stroke-width="4" stroke-linecap="round" />
+          <line id="dashBrandLine2" x1="188" y1="87" x2="359" y2="87" stroke="#14508c" stroke-width="4" stroke-linecap="round" />
         </svg>
+        <span class="device-chip"><i></i>LX06</span>
         <div class="admin-actions">
           <button class="toolbar-button" id="changePasswordButton" type="button" title="修改密码">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="3.5"/><path d="m10 13 8-8 3 3-8 8"/><path d="m16 7 2 2"/></svg>
@@ -578,119 +727,160 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         </div>
       </header>
 
-      <section class="admin-content" aria-label="WebAdmin 控制台">
-        <section class="core-panel" aria-labelledby="coreTitle">
-          <div class="panel-heading">
-            <div><span class="panel-kicker">核心层</span><h2 id="coreTitle">设备信息</h2></div>
-            <span class="file-name" id="coreUptime"></span>
-          </div>
-          <section class="system-status" aria-label="CPU 与内存占用">
-            <article class="storage-card resource-card resource-card-cpu" aria-label="CPU 占用">
-              <div class="storage-heading">
-                <div><span class="storage-label">CPU资源</span><h2>CPU</h2></div>
-                <span class="storage-value"><strong id="cpuValue">--%</strong></span>
+      <section class="admin-content layout-desktop" aria-label="WebAdmin 控制台">
+        <div class="layout-main">
+          <section class="upload-panel ww-panel" aria-labelledby="wwTitle">
+            <div class="panel-heading">
+              <h2 id="wwTitle">本地唤醒词</h2>
+              <div class="apps-head-tools">
+                <span class="file-name ww-state-pill" id="wwServiceState" role="status">加载中…</span>
+                <button class="mini-btn" id="wwAdvancedBtn" type="button" aria-haspopup="dialog" aria-controls="wakeP05">高级功能</button>
+                <button class="mini-btn" id="wwServiceBtn" type="button" hidden>启动监听</button>
               </div>
-              <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="cpuMeterTitle">
-                <title id="cpuMeterTitle">CPU 已用 --%，剩余 --%</title>
-                <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
-                <rect id="cpuUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#1d527e" />
-              </svg>
-              <div class="storage-meta"><span><i class="legend-used"></i><span id="cpuUsedLabel">已用 --%</span></span><span id="cpuRemainingLabel">剩余 --%</span></div>
-            </article>
-            <article class="storage-card resource-card resource-card-memory" aria-label="内存占用">
-              <div class="storage-heading">
-                <div><span class="storage-label">内存资源</span><h2>内存</h2></div>
-                <span class="storage-value"><strong id="memoryValue">--%</strong></span>
-              </div>
-              <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="memoryMeterTitle">
-                <title id="memoryMeterTitle">内存已用 --%，剩余 --%</title>
-                <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
-                <rect id="memoryUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#315f9b" />
-              </svg>
-              <div class="storage-meta"><span><i class="legend-used"></i><span id="memoryUsedLabel">已用 --MB</span></span><span id="memoryRemainingLabel">剩余 --MB</span></div>
-            </article>
-          </section>
-          <div class="storage-grid">
-            <article class="storage-card storage-card-tmp" id="tmpStorageCard" data-storage="tmp" role="button" tabindex="0" aria-label="刷新 TMP 空间数据" aria-busy="false">
-              <div class="storage-heading">
-                <div><span class="storage-label">缓存</span><h2>TMP</h2></div>
-                <span class="storage-value"><strong id="tmpSummary">…</strong></span>
-              </div>
-              <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="tmpMeterTitle">
-                <title id="tmpMeterTitle">TMP 空间</title>
-                <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
-                <rect id="tmpUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#1d527e" />
-              </svg>
-              <div class="storage-meta"><span><i class="legend-used"></i><span id="tmpUsedLabel">已用 …</span></span><span id="tmpRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
-            </article>
-            <article class="storage-card storage-card-data" id="dataStorageCard" data-storage="data" role="button" tabindex="0" aria-label="刷新 DATA 空间数据" aria-busy="false">
-              <div class="storage-heading">
-                <div><span class="storage-label">数据</span><h2>DATA</h2></div>
-                <span class="storage-value"><strong id="dataSummary">…</strong></span>
-              </div>
-              <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="dataMeterTitle">
-                <title id="dataMeterTitle">DATA 空间</title>
-                <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
-                <rect id="dataUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#315f9b" />
-              </svg>
-              <div class="storage-meta"><span><i class="legend-used"></i><span id="dataUsedLabel">已用 …</span></span><span id="dataRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
-            </article>
-          </div>
-          <div class="core-grid" id="coreGrid">
-            <div class="core-row" id="rowSsh"><span>SSH :89</span><b id="coreSsh">…</b></div>
-            <div class="core-row" id="rowWebd"><span>Web :88</span><b id="coreWebd">…</b></div>
-            <div class="core-row" id="rowEngine"><span>小爱引擎</span><b id="coreEngine">…</b></div>
-            <div class="core-row" id="rowWdt"><span>看门狗</span><b id="coreWdt">…</b></div>
-            <div class="core-row" id="rowKeeper"><span>用户程序</span><b id="coreKeeper">…</b></div>
-            <div class="core-row" id="rowTemp"><span>设备温度</span><b id="coreTemp">…</b></div>
-            <div class="core-row" id="rowNoise"><span>噪音抑制</span><b id="coreNoise">…</b></div>
-            <div class="core-row" id="rowCrash"><span>崩溃记录</span><b id="coreCrash">…</b></div>
-          </div>
-          <div class="core-tools">
-            <button class="mini-btn" id="keeperRecoverBtn" type="button" hidden title="经确认后恢复用户脚本">解除安全模式</button>
-            <button class="mini-btn" id="syslogButton" type="button">系统日志</button>
-            <button class="mini-btn" id="crashButton" type="button">崩溃记录</button>
-            <button class="mini-btn" id="coreRefreshButton" type="button">刷新</button>
-          </div>
-        </section>
-
-        <section class="upload-panel ww-panel" aria-labelledby="wwTitle">
-          <div class="panel-heading">
-            <h2 id="wwTitle">本地唤醒词</h2>
-            <div class="apps-head-tools">
-              <span class="file-name" id="wwServiceState" role="status">加载中…</span>
-              <button class="mini-btn" id="wwAdvancedBtn" type="button" aria-haspopup="dialog" aria-controls="wakeP05">高级功能</button>
             </div>
-          </div>
-          <div class="ww-add-row">
-            <input id="wwNameInput" class="ww-input" type="text" aria-label="新唤醒词" placeholder="输入 3–4 个汉字" enterkeyhint="done" />
-            <button class="mini-btn ww-primary" id="wwAddBtn" type="button">添加</button>
-          </div>
-          <p class="ww-feedback" id="wwFeedback" role="status" hidden></p>
-          <div class="app-list" id="wwList"><div class="empty-note">加载中…</div></div>
-          <div class="app-row autostart-row">
-            <div class="app-id"><div class="app-name">小爱同学（官方唤醒词）</div><div class="app-meta" id="wwOfficialBindMeta" hidden></div></div>
-            <div class="app-acts"><button id="wwOfficialBindButton" class="auto-check-box ww-link-icon" type="button" title="绑定脚本" aria-label="绑定小爱同学到脚本"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8 12 4-4m-6 2-1 1a3 3 0 0 0 4 4l1-1m0-8 1-1a3 3 0 0 1 4 4l-1 1"/></svg></button><label class="auto-check">
-              <input id="wwOfficialChk" type="checkbox" aria-label="启用小爱同学（官方唤醒词）" />
-              <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </label></div>
-          </div>
-          <div class="app-row autostart-row">
-            <div class="app-id"><div class="app-name">云端二次核对</div><div class="app-meta">唤醒词会采用小爱云端再次校验，防止误唤醒。</div></div>
-            <div class="app-acts"><label class="auto-check">
-              <input id="p05Cloud" type="checkbox" aria-label="启用云端二次核对" />
-              <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            </label></div>
-          </div>
-        </section>
+            <div class="ww-add-row">
+              <input id="wwNameInput" class="ww-input" type="text" aria-label="新唤醒词" placeholder="输入 3–4 个汉字" enterkeyhint="done" />
+              <button class="mini-btn ww-primary" id="wwAddBtn" type="button">添加</button>
+            </div>
+            <p class="ww-feedback" id="wwFeedback" role="status" hidden></p>
+            <div class="app-list" id="wwList"><div class="empty-note">加载中…</div></div>
+            <div class="app-row autostart-row">
+              <div class="app-id"><div class="app-name">小爱同学（官方唤醒词）</div><div class="app-meta" id="wwOfficialBindMeta" hidden></div></div>
+              <div class="app-acts"><button id="wwOfficialBindButton" class="auto-check-box ww-link-icon" type="button" title="绑定脚本" aria-label="绑定小爱同学到脚本"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m8 12 4-4m-6 2-1 1a3 3 0 0 0 4 4l1-1m0-8 1-1a3 3 0 0 1 4 4l-1 1"/></svg></button><label class="auto-check">
+                <input id="wwOfficialChk" type="checkbox" aria-label="启用小爱同学（官方唤醒词）" />
+                <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </label></div>
+            </div>
+            <div class="app-row autostart-row">
+              <div class="app-id"><div class="app-name">云端二次核对</div><div class="app-meta">唤醒词会采用小爱云端再次校验，防止误唤醒。</div></div>
+              <div class="app-acts"><label class="auto-check">
+                <input id="p05Cloud" type="checkbox" aria-label="启用云端二次核对" />
+                <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              </label></div>
+            </div>
+          </section>
 
+          <section class="upload-panel apps-panel" aria-labelledby="appsTitle">
+            <div class="panel-heading">
+              <div><span class="panel-kicker">脚本中心</span><h2 id="appsTitle">脚本维护</h2></div>
+              <div class="apps-head-tools">
+                <span class="file-name" id="appsCount"></span>
+                <button class="mini-btn" id="sshLogButton" type="button" title="查看 SSH 服务日志（认证/连接），支持开关与清理">SSH日志</button>
+                <button class="mini-btn" id="webLogButton" type="button" title="查看 Web 请求日志，支持开关与清理">Web日志</button>
+              </div>
+            </div>
+            <input id="scriptFile" type="file" accept=".sh,.bash,.js,.py,.lua,.txt,text/plain" hidden />
+            <button class="upload-button" id="uploadButton" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+              <span id="uploadButtonText">上传脚本</span>
+            </button>
+            <div class="upload-filename" id="fileName" title="已选择的脚本文件">尚未选择文件</div>
+            <div class="app-list" id="appsList"><div class="empty-note">加载中…</div></div>
+            <div class="app-row autostart-row" id="autostartRow">
+              <div class="app-id">
+                <div class="app-name">用户脚本开机自启动</div>
+                <div class="app-meta">关闭后停止用户脚本，禁止开机启动和命令调用</div>
+              </div>
+              <div class="app-acts">
+                <label class="auto-check" title="开启：允许开机启动和命令调用；关闭：停止脚本并禁止调用" aria-label="用户脚本开机自启动开关">
+                  <input type="checkbox" id="autostartToggle" />
+                  <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="console-panel" aria-labelledby="consoleTitle">
+            <div class="console-heading">
+              <div><span class="panel-kicker">实时状态</span><h2 id="consoleTitle">日志跟踪</h2></div>
+              <div class="console-tools">
+                <button class="clear-button" id="clearConsoleButton" type="button">清空</button>
+              </div>
+            </div>
+            <pre class="console-output" id="consoleOutput" tabindex="0">[系统] 等待脚本日志…</pre>
+          </section>
+        </div>
+        <aside class="layout-side" aria-label="设备状态">
+          <section class="core-panel" aria-labelledby="coreTitle">
+            <div class="panel-heading">
+              <div><span class="panel-kicker">核心层</span><h2 id="coreTitle">设备信息</h2></div>
+              <div class="core-head-tools"><span class="file-name" id="coreUptime"></span><button class="mini-btn" id="coreRefreshButton" type="button">刷新</button></div>
+            </div>
+            <section class="system-status" aria-label="CPU 与内存占用">
+              <article class="storage-card resource-card resource-card-cpu" aria-label="CPU 占用">
+                <div class="storage-heading">
+                  <div><span class="storage-label">CPU资源</span><h2>CPU</h2></div>
+                  <span class="storage-value"><strong id="cpuValue">--%</strong></span>
+                </div>
+                <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="cpuMeterTitle">
+                  <title id="cpuMeterTitle">CPU 已用 --%，剩余 --%</title>
+                  <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
+                  <rect id="cpuUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#14508c" />
+                </svg>
+                <div class="storage-meta"><span><i class="legend-used"></i><span id="cpuUsedLabel">已用 --%</span></span><span id="cpuRemainingLabel">剩余 --%</span></div>
+              </article>
+              <article class="storage-card resource-card resource-card-memory" aria-label="内存占用">
+                <div class="storage-heading">
+                  <div><span class="storage-label">内存资源</span><h2>内存</h2></div>
+                  <span class="storage-value"><strong id="memoryValue">--%</strong></span>
+                </div>
+                <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="memoryMeterTitle">
+                  <title id="memoryMeterTitle">内存已用 --%，剩余 --%</title>
+                  <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
+                  <rect id="memoryUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#2f6db3" />
+                </svg>
+                <div class="storage-meta"><span><i class="legend-used"></i><span id="memoryUsedLabel">已用 --MB</span></span><span id="memoryRemainingLabel">剩余 --MB</span></div>
+              </article>
+            </section>
+            <div class="storage-grid">
+              <article class="storage-card storage-card-tmp" id="tmpStorageCard" data-storage="tmp" role="button" tabindex="0" aria-label="刷新 TMP 空间数据" aria-busy="false">
+                <div class="storage-heading">
+                  <div><span class="storage-label">缓存</span><h2>TMP</h2></div>
+                  <span class="storage-value"><strong id="tmpSummary">…</strong></span>
+                </div>
+                <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="tmpMeterTitle">
+                  <title id="tmpMeterTitle">TMP 空间</title>
+                  <rect x="0" y="0" width="300" height="18" rx="9" fill="#dff3fb" />
+                  <rect id="tmpUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#14508c" />
+                </svg>
+                <div class="storage-meta"><span><i class="legend-used"></i><span id="tmpUsedLabel">已用 …</span></span><span id="tmpRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
+              </article>
+              <article class="storage-card storage-card-data" id="dataStorageCard" data-storage="data" role="button" tabindex="0" aria-label="刷新 DATA 空间数据" aria-busy="false">
+                <div class="storage-heading">
+                  <div><span class="storage-label">数据</span><h2>DATA</h2></div>
+                  <span class="storage-value"><strong id="dataSummary">…</strong></span>
+                </div>
+                <svg class="storage-meter" viewBox="0 0 300 18" role="img" aria-labelledby="dataMeterTitle">
+                  <title id="dataMeterTitle">DATA 空间</title>
+                  <rect x="0" y="0" width="300" height="18" rx="9" fill="#e4ebff" />
+                  <rect id="dataUsedMeter" x="0" y="0" width="0" height="18" rx="9" fill="#2f6db3" />
+                </svg>
+                <div class="storage-meta"><span><i class="legend-used"></i><span id="dataUsedLabel">已用 …</span></span><span id="dataRemainingLabel">剩余 …</span><svg class="storage-refresh" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 10"/><path d="M3 4v6h6"/><path d="M4 13a8 8 0 0 0 14.7 4L21 14"/><path d="M21 20v-6h-6"/></svg></div>
+              </article>
+            </div>
+            <div class="core-grid" id="coreGrid">
+              <div class="core-row" id="rowSsh"><span>SSH :89</span><b id="coreSsh">…</b></div>
+              <div class="core-row" id="rowWebd"><span>Web :88</span><b id="coreWebd">…</b></div>
+              <div class="core-row" id="rowEngine"><span>小爱引擎</span><b id="coreEngine">…</b></div>
+              <div class="core-row" id="rowWdt"><span>看门狗</span><b id="coreWdt">…</b></div>
+              <div class="core-row" id="rowKeeper"><span>用户程序</span><b id="coreKeeper">…</b></div>
+              <div class="core-row" id="rowTemp"><span>设备温度</span><b id="coreTemp">…</b></div>
+              <div class="core-row" id="rowNoise"><span>噪音抑制</span><b id="coreNoise">…</b></div>
+              <div class="core-row" id="rowCrash"><span>崩溃记录</span><b id="coreCrash">…</b></div>
+            </div>
+            <div class="core-tools">
+              <button class="mini-btn" id="keeperRecoverBtn" type="button" hidden title="经确认后恢复用户脚本">解除安全模式</button>
+              <button class="mini-btn" id="syslogButton" type="button">查看日志</button>
+              <button class="mini-btn" id="crashButton" type="button" hidden>崩溃记录</button>
+            </div>
+          </section>
+        </aside>
         <dialog id="wakeP05" class="password-dialog ww-modal ww-advanced" aria-labelledby="wwAdvancedTitle">
           <div class="dialog-heading">
             <h2 id="wwAdvancedTitle">唤醒高级功能</h2>
             <form method="dialog"><button class="dialog-close" aria-label="关闭唤醒高级功能">×</button></form>
           </div>
           <div class="ww-advanced-body">
-            <button class="mini-btn" id="wwServiceBtn" type="button" hidden>启动监听</button>
             <details class="ww-advanced-card" id="wwDiagnostics" open>
               <summary>诊断工具</summary>
               <div class="ww-advanced-content">
@@ -735,48 +925,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
           <label class="ww-cfg-row ww-official-select">绑定脚本 <select id="wwOfficialBindSel" class="ww-link"></select></label>
           <p class="ww-feedback" id="wwOfficialFeedback" role="status" hidden></p>
         </dialog>
-
-        <section class="upload-panel apps-panel" aria-labelledby="appsTitle">
-          <div class="panel-heading">
-            <div><span class="panel-kicker">脚本中心</span><h2 id="appsTitle">脚本维护</h2></div>
-            <div class="apps-head-tools">
-              <span class="file-name" id="appsCount"></span>
-              <button class="mini-btn" id="sshLogButton" type="button" title="查看 SSH 服务日志（认证/连接），支持开关与清理">SSH日志</button>
-              <button class="mini-btn" id="webLogButton" type="button" title="查看 Web 请求日志，支持开关与清理">Web日志</button>
-            </div>
-          </div>
-          <input id="scriptFile" type="file" accept=".sh,.bash,.js,.py,.lua,.txt,text/plain" hidden />
-          <button class="upload-button" id="uploadButton" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
-            <span id="uploadButtonText">上传脚本</span>
-          </button>
-          <div class="upload-filename" id="fileName" title="已选择的脚本文件">尚未选择文件</div>
-          <div class="app-list" id="appsList"><div class="empty-note">加载中…</div></div>
-          <div class="app-row autostart-row" id="autostartRow">
-            <div class="app-id">
-              <div class="app-name">用户脚本开机自启动</div>
-              <div class="app-meta">关闭后停止用户脚本，禁止开机启动和命令调用</div>
-            </div>
-            <div class="app-acts">
-              <label class="auto-check" title="开启：允许开机启动和命令调用；关闭：停止脚本并禁止调用" aria-label="用户脚本开机自启动开关">
-                <input type="checkbox" id="autostartToggle" />
-                <span class="auto-check-box" aria-hidden="true"><svg viewBox="0 0 14 12"><path d="M1.5 6.2 5 9.7 12.5 2.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-              </label>
-            </div>
-          </div>
-        </section>
-
-        <section class="console-panel" aria-labelledby="consoleTitle">
-          <div class="console-heading">
-            <div><span class="panel-kicker">实时状态</span><h2 id="consoleTitle">日志跟踪</h2></div>
-            <div class="console-tools">
-              <button class="clear-button" id="clearConsoleButton" type="button">清空</button>
-            </div>
-          </div>
-          <pre class="console-output" id="consoleOutput" tabindex="0">[系统] 等待脚本日志…</pre>
-        </section>
       </section>
-      <footer class="admin-footer"><span>DB_COOPER</span><span>·</span><span id="fwver-admin">…</span></footer>
+      <footer class="admin-footer"><span>LibreVox</span><span>·</span><span id="fwver-admin">…</span></footer>
     </main>
 
     <div class="modal-backdrop" id="upgradeModal" hidden>
@@ -903,6 +1053,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
           <div><span class="panel-kicker">系统日志</span><h2 id="syslogDialogTitle">内核/系统日志（尾部）</h2></div>
           <button class="dialog-close" id="closeSyslogButton" type="button" aria-label="关闭系统日志窗口">×</button>
         </div>
+        <div class="log-tabs" role="tablist" aria-label="日志视图">
+          <button type="button" class="log-tab active" data-logtab="syslog">系统日志</button>
+          <button type="button" class="log-tab" data-logtab="crash">崩溃记录</button>
+        </div>
         <div class="log-toolbar">
           <span class="log-size" id="syslogSizeLabel"></span>
           <div class="log-controls">
@@ -917,6 +1071,10 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
         <div class="dialog-heading">
           <div><span class="panel-kicker">崩溃记录</span><h2 id="crashDialogTitle">异常重启 / 内核崩溃</h2></div>
           <button class="dialog-close" id="closeCrashButton" type="button" aria-label="关闭崩溃记录窗口">×</button>
+        </div>
+        <div class="log-tabs" role="tablist" aria-label="日志视图">
+          <button type="button" class="log-tab" data-logtab="syslog">系统日志</button>
+          <button type="button" class="log-tab active" data-logtab="crash">崩溃记录</button>
         </div>
         <div class="log-toolbar">
           <span class="log-size" id="crashSizeLabel"></span>
@@ -2473,7 +2631,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
       syslogBody.textContent = "网络异常，请点刷新重试";
     }
   };
-  const openSyslogModal = () => { loadSyslog(); syslogModal.hidden = false; };
+  const openSyslogModal = () => switchLogTab("syslog");
   const closeSyslogModal = () => { syslogModal.hidden = true; };
 
   /* ---------- V20261016.3 崩溃记录弹窗（R4）：pstore 快照 + 心跳判定的 last-crash 日志 ---------- */
@@ -2505,8 +2663,19 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
       crashBody.textContent = "网络异常，请点刷新重试";
     }
   };
-  const openCrashModal = () => { loadCrash(); crashModal.hidden = false; };
+  const openCrashModal = () => switchLogTab("crash");
   const closeCrashModal = () => { crashModal.hidden = true; };
+
+  /* ---------- LibreVox layout: 日志双页签（syslog/crash 同一弹窗内切换） ----------
+     只改切换显示：两个 backdrop 仍在，页签在两者之间切换；加载逻辑（loadSyslog/loadCrash）
+     与关闭逻辑（closeSyslogModal/closeCrashModal、Esc、点 backdrop 关闭）一字不动。 */
+  const switchLogTab = (tab) => {
+    const showSyslog = tab !== "crash";
+    if (showSyslog) { loadSyslog(); crashModal.hidden = true; syslogModal.hidden = false; }
+    else { loadCrash(); syslogModal.hidden = true; crashModal.hidden = false; }
+    document.querySelectorAll(".log-tab").forEach((t) => t.classList.toggle("active", t.dataset.logtab === tab));
+  };
+  document.querySelectorAll(".log-tab").forEach((t) => t.addEventListener("click", () => switchLogTab(t.dataset.logtab)));
 
   $("syslogButton").addEventListener("click", openSyslogModal);
   $("closeSyslogButton").addEventListener("click", closeSyslogModal);
@@ -3127,7 +3296,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     loginPage.hidden = true;
     adminPage.hidden = false;
     poller.enable(true);
-    setLogText(consoleOutput, "[系统] 已登录 XiaoAI WebAdmin\n[系统] 等待脚本日志…");
+    setLogText(consoleOutput, "[系统] 已登录 LibreVox WebAdmin\n[系统] 等待脚本日志…");
     consoleCursors = {}; consoleCopyScripts.clear();
     openConsole();
     refreshStorage(); // 登录成功时获取一次 TMP/DATA 空间
