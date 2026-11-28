@@ -3,7 +3,7 @@ package main
 // 刷机前 SSH 配置烘焙（固件与 SSH 合并为同一镜像）：
 //
 //	构建期（一次性，WSL，scripts/build_ssh_base.sh）：
-//	  official-ssh/root.squashfs 是「完整官方固件 1.94.13 + SSH」的自包含镜像：
+//	  lx06-official-ssh/root.squashfs 是「完整官方固件 1.94.13 + SSH」的自包含镜像：
 //	    官方 root.squashfs（1348 文件 + 673 符号链接）
 //	    + /usr/lib/lx06/{ssh-apply,ssh-watch,init-launch}.sh
 //	    + /etc/init.d/boot 的 boot() 末尾钩子
@@ -13,7 +13,7 @@ package main
 //	  等 LAN IP 后确保 dropbear 在线，并把 /lx06-init.d/* 拷到 /data/init.d/ 自启。
 //
 //	刷机期（用户机器，零依赖，本文件）：
-//	  1. 预拷贝 official-ssh/root.squashfs（包自己的镜像，已含钩子+默认 conf）
+//	  1. 预拷贝 lx06-official-ssh/root.squashfs（包自己的镜像，已含钩子+默认 conf）
 //     为 out.img
 //	  2. tools/mksquashfs.exe <src> out.img（输出已存在 → append 合并，~1s）
 //	     src 顶层只放 NEW 路径（/lx06-ssh.conf 用户配置、/lx06-init.d/ 自启程序），
@@ -46,7 +46,7 @@ const (
 	bakedLogSeqName  = "lx06-log-seq"  // 复用本次刷机序号（log-seed.sh 比对用）
 )
 
-// bakedBasePath 返回烘焙 SSH 配置所用的 base 镜像 = official-ssh 包自己的
+// bakedBasePath 返回烘焙 SSH 配置所用的 base 镜像 = lx06-official-ssh 包自己的
 // root.squashfs（构建期已合并 SSH 钩子 + 默认 conf 的自包含完整镜像）。
 // 刷机时 append 的用户配置 /lx06-ssh.conf 与 /lx06-init.d/ 都是与 base 根
 // 目录不同名的 NEW 路径，因此不会触发 mksquashfs 的 *_1 改名。
@@ -83,7 +83,7 @@ func (a *App) mksquashfsExe() string {
 func (a *App) bakeSSHConf(pkg FwPackage, cfg SSHConfig, initApps []InitApp, logf func(string, ...any)) (outImg, tmpDir string, err error) {
 	base := a.bakedBasePath(pkg)
 	if fi, e := os.Stat(base); e != nil {
-		return "", "", fmt.Errorf("SSH base 镜像缺失: %s（official-ssh/root.squashfs 应随包携带）", base)
+		return "", "", fmt.Errorf("SSH base 镜像缺失: %s（lx06-official-ssh/root.squashfs 应随包携带）", base)
 	} else {
 		logf("SSH base 镜像: %s (%.1f MB)", filepath.Base(base), float64(fi.Size())/1048576)
 	}

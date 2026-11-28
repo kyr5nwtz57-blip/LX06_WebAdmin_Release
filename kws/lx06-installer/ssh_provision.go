@@ -1,6 +1,6 @@
 package main
 
-// Post-flash SSH provisioning for the official-ssh package.
+// Post-flash SSH provisioning for the lx06-official-ssh package.
 //
 // The patched root.squashfs boots dropbear (port 22, root/DB_COOPER recovery
 // password, host key under /data/etc/dropbear) for one-click SSH access. After
@@ -177,7 +177,7 @@ func provisionSSH(cfg sshProvisionConfig, logf func(string, ...any)) error {
 	defer cl.Close()
 
 	// Sanity: root + dropbear must be present (guards against the plain
-	// official package or a bad boot).
+	// lx06-official package or a bad boot).
 	idOut, err := cl.run(sshCmdTimeout, "id; ls /usr/sbin/dropbear")
 	if err != nil || !strings.Contains(idOut, "uid=0(root)") {
 		return fmt.Errorf("设备环境检查失败（需要 root 用户与 dropbear）: %v", err)

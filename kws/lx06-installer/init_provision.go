@@ -2,7 +2,7 @@ package main
 
 // 开机自启（init 框架）——对标 open-xiaoai-bridge 的 LX06 刷机包：
 //
-// 设备端  /data/init.sh 由系统 /etc/rc.local 在开机自启（official-ssh 固件已含该钩子）。
+// 设备端  /data/init.sh 由系统 /etc/rc.local 在开机自启（lx06-official-ssh 固件已含该钩子）。
 // 本框架把「开机自启的程序」统一放到设备 /data/init.d/：
 //
 //	/data/lx06-init/launcher.sh  ← 开机自启引导（本文件生成）

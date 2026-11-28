@@ -48,7 +48,7 @@ func TestWipeDataOutcomeIndependentFromCacheAndRPMB(t *testing.T) {
 				t.Fatal("lost saveenv failure")
 			}
 			a := &App{}
-			a.beginFlash("official-ssh", SSHConfig{}, nil, true)
+			a.beginFlash("lx06-official-ssh", SSHConfig{}, nil, true)
 			a.setFlash(func(f *flashState) { f.wipeResult, f.wipeNotice = report.UIState() })
 			api := a.flashSnapshot()
 			if api["wipeResult"] != state || api["wipeNotice"] != notice {

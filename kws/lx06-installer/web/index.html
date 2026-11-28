@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LibreVox LX06 安装工具</title>
+<title>LX06 一键刷机工具</title>
 <style>
 :root{
   --bg:#ffffff;--paper:#ffffff;--ink:#16233a;--muted:#5b6b80;--line:#d9e2ec;
@@ -172,7 +172,7 @@ button{cursor:pointer}
 <body>
 <div class="shell">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">LibreVox</span><span class="brand-sub">LX06 安装工具</span></div>
+    <div class="brand"><span class="brand-mark">LibreVox</span><span class="brand-sub">LX06 一键刷机工具</span></div>
     <span id="footerStamp">LibreVox</span>
   </header>
   <main class="workspace">
@@ -188,7 +188,7 @@ button{cursor:pointer}
         </div>
         <div class="device-card">
           <h3>已连接设备</h3>
-          <div class="device-row"><span class="k">型号</span><span class="v">小米 AI 音箱 LX06</span></div>
+          <div class="device-row"><span class="k">型号</span><span class="v">未自动识别 · 请按实际型号选包</span></div>
           <div class="device-row"><span class="k">连接方式</span><span class="v">USB · 刷机模式</span></div>
         </div>
         </aside>
@@ -238,21 +238,21 @@ button{cursor:pointer}
             <button class="btn ghost" id="flashBackToDriver" onclick="setFlashStep(1)">返回驱动检测</button>
           </div>
           <div class="firmware-grid" id="firmwareGrid">
-            <article class="firmware-card firmware-option recommend sshroot" data-pkg="official-ssh">
+            <article class="firmware-card firmware-option recommend sshroot" data-pkg="lx06-official-ssh">
               <div>
-                <h2>官方固件 + SSH</h2>
+                <h2>LX06 官方固件 + SSH</h2>
                 <p>基于官方 1.94.13。刷完后用浏览器打开管理页面，上传脚本、改密码。先在米家 App 里查看音箱的 IP 地址，再打开 http://&lt;音箱IP&gt;:88（默认密码 DB_COOPER）。</p>
-                <div class="firmware-meta" data-meta="official-ssh"></div>
+                <div class="firmware-meta" data-meta="lx06-official-ssh"></div>
               </div>
-              <button class="btn primary" data-start="official-ssh" onclick="openFlash('official-ssh')">开始刷机</button>
+              <button class="btn primary" data-start="lx06-official-ssh" onclick="openFlash('lx06-official-ssh')">开始刷机</button>
             </article>
-            <article class="firmware-card firmware-option" data-pkg="official">
+            <article class="firmware-card firmware-option" data-pkg="lx06-official">
               <div>
-                <h2>官方固件</h2>
+                <h2>LX06 官方固件</h2>
                 <p>基于官方 1.94.13。没有管理页面，不能上传脚本，保留官方使用方式。</p>
-                <div class="firmware-meta" data-meta="official"></div>
+                <div class="firmware-meta" data-meta="lx06-official"></div>
               </div>
-              <button class="btn" data-start="official" onclick="openFlash('official')">开始刷机</button>
+              <button class="btn" data-start="lx06-official" onclick="openFlash('lx06-official')">开始刷机</button>
             </article>
           </div>
         </section>
@@ -329,7 +329,7 @@ button{cursor:pointer}
 
 <div class="modal" id="sshModal">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sshModalTitle">
-    <h3 id="sshModalTitle">开始刷写 · 官方固件 + SSH</h3>
+    <h3 id="sshModalTitle">开始刷写 · LX06 官方固件 + SSH</h3>
     <p>刷机将覆盖系统。是否在写入前清空数据（用户数据/网络配置），请勾选下方选项。确认后软件会提示您接好 USB 数据线，并给小爱断电后重新上电（重新供电一次）进入刷机模式。SSH 配置会随固件一起写入，开机即生效。</p>
     <div class="ssh-fixed-note" aria-label="SSH 固定配置（零配置刷机）">
       <div class="ssh-fixed-row"><span class="k">SSH 端口</span><span class="v">89（仅局域网）</span></div>
@@ -354,7 +354,7 @@ button{cursor:pointer}
 <script>
 const $=(s)=>document.querySelector(s);
 const $$=(s)=>Array.from(document.querySelectorAll(s));
-const firmwareNames={official:'官方固件','official-ssh':'官方固件 + SSH'};
+const firmwareNames={'lx06-official':'LX06 官方固件','lx06-official-ssh':'LX06 官方固件 + SSH'};
 let flashStep=1,flashID='',flashStatus=null,lastFlashError='',flashStarting=false,driverStarting=false;
 const flashBusyMessage='正在刷机，请完成后再切换页面或关闭软件。请保持 USB 和电源连接。';
 
@@ -503,10 +503,10 @@ function renderDriver(driver){
 }
 
 function stageLayout(f){
-  // official package: 5-6 stages, official-ssh: +1 bake stage;
+  // lx06-official package: 5-6 stages, lx06-official-ssh: +1 bake stage;
   // both end with the auto-reboot stage (update.exe reset).
-  const ssh=f.packageID==='official-ssh';
-  // hide the bake stage for the plain official package
+  const ssh=f.packageID==='lx06-official-ssh';
+  // hide the bake stage for the plain lx06-official package
   const bake=$('#stageBake');
   if(bake)bake.style.display=ssh?'':'none';
   // the wipe-DATA stage is only visible when this run has the option on
@@ -576,7 +576,7 @@ function applyFlashStatus(status){
   card.classList.toggle('complete',complete);
   // ssh note for ssh package (config is baked into the firmware — no IP needed)
   const note=$('#sshNote');
-  if(f.packageID==='official-ssh'&&(f.active||complete)){
+  if(f.packageID==='lx06-official-ssh'&&(f.active||complete)){
     note.hidden=false;
     note.innerHTML='SSH 和管理页面已随固件写入，开机即生效（默认密码 DB_COOPER，仅限家庭局域网内访问）。先在米家 App 里查看音箱的 IP 地址，再用浏览器打开 <code>http://&lt;音箱IP&gt;:88</code>，先改密码，再上传脚本、录制唤醒词。';
   }else{
@@ -688,14 +688,14 @@ function openSSHModal(){
 function closeSSHModal(){$('#sshModal').classList.remove('show');setSSHModalFeedback('')}
 function confirmSSHFlash(){
   const btn=$('#sshStartBtn');btn.disabled=true;
-  startFlash('official-ssh',collectSSH(),$('#wipeChkModal').checked);
+  startFlash('lx06-official-ssh',collectSSH(),$('#wipeChkModal').checked);
 }
 function openFlash(id){
   if(!driverReady()){setFlashStep(1);updateFlashFlow();setFlashFeedback('Amlogic USB 驱动未就绪。请先完成第 1 步。','error');return}
   const pkg=(flashStatus&&flashStatus.packages||[]).find(x=>x.id===id);
-  if(!pkg||!pkg.present){setFlashStep(2);setFlashFeedback('刷机包不可用。请检查绿色版目录中 '+(id==='official'?'official':'official-ssh')+' 文件夹是否完整。','error');return}
+  if(!pkg||!pkg.present){setFlashStep(2);setFlashFeedback('刷机包不可用。请检查绿色版目录中 '+(id==='lx06-official'?'lx06-official':'lx06-official-ssh')+' 文件夹是否完整。','error');return}
   if(flashActive()){setFlashStep(3);setFlashFeedback('已有刷机任务正在进行。','pending');return}
-  if(id==='official-ssh'){
+  if(id==='lx06-official-ssh'){
     openSSHModal();
     return;
   }
@@ -710,7 +710,7 @@ async function startFlash(id,ssh,wipe){
   flashID=id;
   const btns=$$('.firmware-card button[data-start]');btns.forEach(b=>b.disabled=true);
   const reqBody={packageID:id,wipeData:!!wipe}; // 没勾选就是保留 /data
-  if(id==='official-ssh'&&ssh)reqBody.ssh={port:ssh.port,password:ssh.password,lanOnly:ssh.lanOnly};
+  if(id==='lx06-official-ssh'&&ssh)reqBody.ssh={port:ssh.port,password:ssh.password,lanOnly:ssh.lanOnly};
   try{
     const r=await fetch('/api/flash/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reqBody)});
     const body=await r.json().catch(()=>({}));
@@ -774,7 +774,7 @@ function renderPackageMeta(packages, initApps){
     const mb=p.size?(p.size/1048576).toFixed(1):'?';
     /* LibreVox 1.0.0：只向客户显示大小，不渲染版本/SHA256（API 数据与刷机逻辑不动） */
     let html=present(p)?('大小 '+mb+' MB'):'<span style="color:var(--bad)">固件缺失</span>';
-    if(p.id==='official-ssh'&&present(p)){
+    if(p.id==='lx06-official-ssh'&&present(p)){
       const n=(initApps||[]).length;
       html+='<br>开机自启：'+(n?('将安装 '+n+' 个程序（'+(initApps||[]).map(a=>a.name).join('、')+'）'):'把 .sh / 可执行程序放入 init-apps/ 文件夹即可开机自启');
     }

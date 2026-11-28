@@ -41,9 +41,9 @@ func TestBuildSSHBaseIntegratesWebConsole(t *testing.T) {
 // TestImageContainsWebConsole 从发布镜像里直接读文件断言（真机同源的
 // root.squashfs）。验证两个独立服务以及内存中的运行状态路径。
 func TestImageContainsWebConsole(t *testing.T) {
-	baseImg := filepath.Join("official-ssh", "root.squashfs")
+	baseImg := filepath.Join("lx06-official-ssh", "root.squashfs")
 	if _, err := os.Stat(baseImg); err != nil {
-		t.Skipf("official-ssh image missing: %s", baseImg)
+		t.Skipf("lx06-official-ssh image missing: %s", baseImg)
 	}
 	root := extractImgRoot(t, baseImg)
 	// SSH 与 Web 是两个独立 ELF，由不同 procd 服务管理。

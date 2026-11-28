@@ -44,9 +44,9 @@ type flashState struct {
 	startedAt  time.Time
 	finishedAt time.Time
 
-	ssh      SSHConfig // official-ssh：刷机前烘焙进镜像的 SSH 配置（端口/密码/仅局域网，无 IP）
+	ssh      SSHConfig // lx06-official-ssh：刷机前烘焙进镜像的 SSH 配置（端口/密码/仅局域网，无 IP）
 	initApps []InitApp // 开机自启程序（来自 init-apps/，烘焙进镜像 /lx06-init.d/）
-	bakedImg string    // 烘焙后待写入 system0 的镜像（official-ssh 才有；空=用包内 root.squashfs）
+	bakedImg string    // 烘焙后待写入 system0 的镜像（lx06-official-ssh 才有；空=用包内 root.squashfs）
 	bakedTmp string    // 烘焙临时目录（结束后清理）
 
 	// 清空 DATA 分区选项：仅设备识别前（等待设备步骤）可改，
@@ -72,7 +72,7 @@ func (a *App) beginFlash(pkgID string, ssh SSHConfig, initApps []InitApp, wipeDa
 		return false
 	}
 	stepTotal := 6 // + 自动重启
-	if pkgID == "official-ssh" {
+	if pkgID == "lx06-official-ssh" {
 		stepTotal = 7 // + 烘焙 SSH 配置进镜像（刷机前，无需 IP）
 	}
 	a.flash = &flashState{
@@ -184,12 +184,12 @@ func (a *App) onProgressLine(line string) {
 //  2. bulkcmd setenv bootdelay 15 + saveenv
 //  3. bulkcmd setenv boot_part boot0 + saveenv
 //  4. bulkcmd saveenv      (final save)
-//  5. [official-ssh] bake SSH config + init apps into the image (~1s)
+//  5. [lx06-official-ssh] bake SSH config + init apps into the image (~1s)
 //  6. partition system0 <image>   (the long write)
 //  7. reset               (auto reboot: U-Boot resets, boots system0 after
 //     the 15s bootdelay; USB can stay plugged)
 //
-// official-ssh 镜像在刷机前把 SSH 配置（端口/root 密码/仅局域网）与开机
+// lx06-official-ssh 镜像在刷机前把 SSH 配置（端口/root 密码/仅局域网）与开机
 // 自启程序烘焙进 root.squashfs —— 设备首次开机即按配置启动，全程不需要
 // 音箱 IP，也不需要刷后 SSH 回连。
 //
@@ -203,7 +203,7 @@ func (a *App) runFlash(pkg FwPackage) {
 	firmware := filepath.Join(pkg.Dir, pkg.Firmware)
 	a.logf("固件：%s (%.1f MB)", firmware, float64(pkg.Size)/1048576)
 
-	if pkg.ID == "official-ssh" {
+	if pkg.ID == "lx06-official-ssh" {
 		a.logf("SSH 配置（烘焙进固件，开机即生效）：端口 %d / root 密码 %s / 仅局域网 %v",
 			st.ssh.Port, maskPassword(st.ssh.Password), st.ssh.LANOnly)
 	}
@@ -217,8 +217,8 @@ func (a *App) runFlash(pkg FwPackage) {
 		return
 	}
 	a.logf("固件完整性校验通过")
-	// official-ssh 的烘焙 base 就是 preflightPackage 刚校验过的那个镜像
-	// （official-ssh/root.squashfs），无需二次校验。
+	// lx06-official-ssh 的烘焙 base 就是 preflightPackage 刚校验过的那个镜像
+	// （lx06-official-ssh/root.squashfs），无需二次校验。
 
 	a.setFlash(func(f *flashState) {
 		f.step, f.stepLabel = 1, "识别设备"
@@ -283,10 +283,10 @@ func (a *App) runFlash(pkg FwPackage) {
 		return
 	}
 
-	// ---- Step 5 (official-ssh 镜像): 烘焙 SSH 配置 + 自启程序 + 日志传送目标 ----
+	// ---- Step 5 (lx06-official-ssh 镜像): 烘焙 SSH 配置 + 自启程序 + 日志传送目标 ----
 	// 必须在写入 system0 之前完成：刷完拔线重启，设备直接按配置起 SSH。
 	// 日志传送目标（本机内网 IP:87）随 /lx06-log.conf 一并 append 进镜像。
-	if pkg.ID == "official-ssh" {
+	if pkg.ID == "lx06-official-ssh" {
 		a.setFlash(func(f *flashState) {
 			f.step, f.stepLabel, f.phase, f.progress = 5+w, "写入 SSH 配置", phaseBake, 18
 			f.message = "正在写入 SSH 配置和开机自启程序…"
@@ -315,7 +315,7 @@ func (a *App) runFlash(pkg FwPackage) {
 
 	a.logf("===== 刷机写入完成 =====")
 
-	if n := len(st.initApps); n > 0 && pkg.ID == "official-ssh" {
+	if n := len(st.initApps); n > 0 && pkg.ID == "lx06-official-ssh" {
 		a.logf("开机自启程序 %d 个已烘焙进镜像，设备开机自动安装运行", n)
 	}
 	a.cleanupBaked()
@@ -343,7 +343,7 @@ func (a *App) runFlash(pkg FwPackage) {
 			base += " 附加提示：" + notice + "。"
 		}
 	}
-	if pkg.ID == "official-ssh" {
+	if pkg.ID == "lx06-official-ssh" {
 		msg := fmt.Sprintf("SSH 已烘焙进固件：端口 %d（root 密码即刷机前设置）。", st.ssh.Port)
 		if n := len(st.initApps); n > 0 {
 			msg += fmt.Sprintf(" 开机自启程序 %d 个已随固件写入。", n)
@@ -454,7 +454,7 @@ func maskPassword(pw string) string {
 }
 
 // preflightPackage validates the firmware against the per-package
-// SHA256SUMS.txt manifest (LX04 layout: hash  size  name, relative to pkg dir).
+// SHA256SUMS.txt manifest (LX06 layout: hash  size  name, relative to pkg dir).
 func (a *App) preflightPackage(pkg FwPackage) error {
 	manifest := filepath.Join(pkg.Dir, "SHA256SUMS.txt")
 	data, err := os.ReadFile(manifest)

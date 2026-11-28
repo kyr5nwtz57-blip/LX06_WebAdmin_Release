@@ -20,7 +20,7 @@ func TestBakeSSHConfZeroConfig(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("mksquashfs.exe pipeline is Windows-side (user machine)")
 	}
-	for _, p := range []string{"official-ssh/root.squashfs", "tools/mksquashfs.exe"} {
+	for _, p := range []string{"lx06-official-ssh/root.squashfs", "tools/mksquashfs.exe"} {
 		if _, err := os.Stat(p); err != nil {
 			t.Skipf("package asset missing (%s) — run from the packaged root", p)
 		}
@@ -35,9 +35,9 @@ func TestBakeSSHConfZeroConfig(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewApp: %v", err)
 	}
-	pkg, ok := a.findPackage("official-ssh")
+	pkg, ok := a.findPackage("lx06-official-ssh")
 	if !ok || !pkg.Present {
-		t.Skipf("official-ssh package not present")
+		t.Skipf("lx06-official-ssh package not present")
 	}
 	// varied legacy inputs (what old UIs might still send) — all must bake
 	// to the fixed zero-config values.
@@ -126,7 +126,7 @@ func TestOfficialPackageClearsStaleSSHEnableMarkers(t *testing.T) {
 	if _, err := exec.LookPath("wsl.exe"); err != nil {
 		t.Skip("wsl.exe not available")
 	}
-	image := mustAbs(t, filepath.Join("official", "root.squashfs"))
+	image := mustAbs(t, filepath.Join("lx06-official", "root.squashfs"))
 	if _, err := os.Stat(image); err != nil {
 		t.Skipf("official image missing: %v", err)
 	}
@@ -163,9 +163,9 @@ func TestDeviceSideSSHScript(t *testing.T) {
 	if _, err := exec.LookPath("wsl.exe"); err != nil {
 		t.Skip("wsl.exe not available")
 	}
-	baseImg := mustAbs(t, filepath.Join("official-ssh", "root.squashfs"))
+	baseImg := mustAbs(t, filepath.Join("lx06-official-ssh", "root.squashfs"))
 	if _, err := os.Stat(baseImg); err != nil {
-		t.Skipf("official-ssh image missing: %s", err)
+		t.Skipf("lx06-official-ssh image missing: %s", err)
 	}
 	// Extract the image only for its baked default config; the behavior under
 	// test is the current source hooks/ssh.sh (the image is rebuilt separately).

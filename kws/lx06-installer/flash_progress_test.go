@@ -9,7 +9,7 @@ import (
 
 func TestFlashProgressStreamingAndCompletion(t *testing.T) {
 	a := &App{}
-	if !a.beginFlash("official-ssh", SSHConfig{}, nil, true) {
+	if !a.beginFlash("lx06-official-ssh", SSHConfig{}, nil, true) {
 		t.Fatal("start")
 	}
 	a.setFlash(func(f *flashState) { f.phase = phaseWrite; f.progress = 20 })
@@ -53,7 +53,7 @@ func TestFlashCRProgressDoesNotWaitForEOF(t *testing.T) {
 
 func TestWindowCloseGuardsActiveWork(t *testing.T) {
 	a := &App{}
-	a.beginFlash("official", SSHConfig{}, nil, false)
+	a.beginFlash("lx06-official", SSHConfig{}, nil, false)
 	if a.requestWindowClose() || a.closing {
 		t.Fatal("active flash allowed close")
 	}
@@ -66,7 +66,7 @@ func TestWindowCloseGuardsActiveWork(t *testing.T) {
 	if !a.requestWindowClose() {
 		t.Fatal("completed work blocked close")
 	}
-	if a.beginFlash("official", SSHConfig{}, nil, false) || a.beginSSHApply(SSHConfig{}) {
+	if a.beginFlash("lx06-official", SSHConfig{}, nil, false) || a.beginSSHApply(SSHConfig{}) {
 		t.Fatal("started work after close accepted")
 	}
 }
