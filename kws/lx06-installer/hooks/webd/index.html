@@ -182,6 +182,28 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .legend-used { display: inline-block; width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #315f9b; }
 .storage-card-tmp .legend-used { background: #1d527e; }
 .upload-panel { flex: 0 0 auto; padding: 14px; }
+/* LibreVox 1.0.0：首次使用四步清单 + 部署后提示（仅表现层） */
+.setup-checklist { border: 1px solid #dce8ee; border-radius: 14px; background: rgba(255, 255, 255, .84); box-shadow: 0 8px 22px rgba(31, 81, 111, .045); padding: 14px; }
+.setup-checklist-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.setup-checklist-head h2 { margin: 2px 0 0; color: var(--ink); font-family: "DM Sans", "Noto Sans SC", sans-serif; font-size: 19px; font-weight: 700; line-height: 1.08; }
+.setup-checklist-sub { margin: 8px 0 0; color: #627e90; font-size: 12px; line-height: 1.6; }
+.setup-steps { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.setup-step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e6eef4; border-radius: 10px; background: #f7fbfd; }
+.setup-step-n { flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 999px; background: #e6edf4; color: var(--ink); font-size: 12px; font-weight: 800; }
+.setup-step.done .setup-step-n { background: #2f8f5b; color: #fff; }
+.setup-step-body { flex: 1 1 auto; min-width: 0; }
+.setup-step-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+.setup-step.done .setup-step-name { color: #2f8f5b; }
+.setup-step-desc { font-size: 11px; color: #627e90; line-height: 1.5; margin-top: 2px; }
+.setup-step-state { flex: 0 0 auto; font-size: 11px; color: #8399a7; white-space: nowrap; }
+.setup-step.done .setup-step-state { color: #2f8f5b; font-weight: 700; }
+.setup-step.done .setup-step-go { display: none; }
+.setup-checklist-done { margin: 12px 0 0; color: #2f8f5b; font-size: 13px; font-weight: 700; }
+.setup-checklist.collapsed .setup-steps, .setup-checklist.collapsed .setup-checklist-sub { display: none; }
+.deploy-hint { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid #b8d4f0; border-radius: 10px; background: #edf6ff; color: #17354e; font-size: 12px; line-height: 1.5; }
+.deploy-hint span { flex: 1 1 auto; min-width: 0; }
+.deploy-hint-close { flex: 0 0 auto; border: 0; background: transparent; color: #8399a7; font-size: 16px; line-height: 1; cursor: pointer; padding: 2px 4px; }
+.deploy-hint-close:hover { color: var(--ink); }
 .file-name { max-width: 48%; overflow: hidden; color: #8399a7; font-size: 11px; line-height: 1.4; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
 .upload-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 42px; margin-top: 13px; border: 1px solid #b8d4f0; border-radius: 10px; color: #2768af; background: #edf6ff; font-size: 12px; font-weight: 700; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
 .upload-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
@@ -729,6 +751,41 @@ input[type="range"] { accent-color: var(--navy); }
 
       <section class="admin-content layout-desktop" aria-label="WebAdmin 控制台">
         <div class="layout-main">
+          <!-- LibreVox 1.0.0：首次使用四步清单（仅表现层；状态来自现有接口，第 1、3 步由客户自己打勾） -->
+          <section class="setup-checklist" id="setupChecklist" aria-labelledby="setupChecklistTitle">
+            <div class="setup-checklist-head">
+              <div><span class="panel-kicker">首次使用</span><h2 id="setupChecklistTitle">四步设置</h2></div>
+              <button class="mini-btn" id="setupChecklistToggle" type="button" aria-expanded="true">收起</button>
+            </div>
+            <p class="setup-checklist-sub" id="setupChecklistSub">按顺序做完这四步，音箱就能用了。做完后这张卡片会自动收起。</p>
+            <ol class="setup-steps" id="setupSteps">
+              <li class="setup-step" id="setupStep1">
+                <span class="setup-step-n">1</span>
+                <div class="setup-step-body"><div class="setup-step-name">修改默认密码</div><div class="setup-step-desc">现在用的是公开的默认密码，改掉才安全。</div></div>
+                <button class="mini-btn setup-step-go" id="setupStep1Go" type="button">去修改</button>
+                <button class="mini-btn setup-step-done" id="setupStep1Done" type="button">已改好</button>
+              </li>
+              <li class="setup-step" id="setupStep2">
+                <span class="setup-step-n">2</span>
+                <div class="setup-step-body"><div class="setup-step-name">上传脚本</div><div class="setup-step-desc">从安装包的「脚本」文件夹里选一个 .sh 文件，比如豆包或小智。</div></div>
+                <button class="mini-btn setup-step-go" id="setupStep2Go" type="button">去上传</button>
+                <span class="setup-step-state" id="setupStep2State">待完成</span>
+              </li>
+              <li class="setup-step" id="setupStep3">
+                <span class="setup-step-n">3</span>
+                <div class="setup-step-body"><div class="setup-step-name">配置脚本</div><div class="setup-step-desc">填 API Key，或拿配对码绑定账号。</div></div>
+                <button class="mini-btn setup-step-go" id="setupStep3Go" type="button">去配置</button>
+                <button class="mini-btn setup-step-done" id="setupStep3Done" type="button">已配好</button>
+              </li>
+              <li class="setup-step" id="setupStep4">
+                <span class="setup-step-n">4</span>
+                <div class="setup-step-body"><div class="setup-step-name">录制唤醒词</div><div class="setup-step-desc">对着音箱清楚地说 3–5 遍你想用的唤醒词。</div></div>
+                <button class="mini-btn setup-step-go" id="setupStep4Go" type="button">去录制</button>
+                <span class="setup-step-state" id="setupStep4State">待完成</span>
+              </li>
+            </ol>
+            <p class="setup-checklist-done" id="setupChecklistDone" hidden>✓ 初始设置已完成，祝使用愉快。</p>
+          </section>
           <section class="upload-panel ww-panel" aria-labelledby="wwTitle">
             <div class="panel-heading">
               <h2 id="wwTitle">本地唤醒词</h2>
@@ -1311,10 +1368,12 @@ input[type="range"] { accent-color: var(--navy); }
   };
   const refreshAppsFromStatus = (payload) => {
     const apps = Array.isArray(payload.apps) ? payload.apps : [];
+    setupApps = apps;
     appsCount.textContent = apps.length ? apps.length + " 个脚本" : "";
     refreshAutostart();
     if (!apps.length) {
-      appsList.innerHTML = '<div class="empty-note">暂无脚本。上传 .sh 或已编译 ELF 即完成部署（选中文件自动部署）：先传到 TMP 运行区（不够提示「tmp空间不够」），再自动部署到 DATA 持久区（不够提示「data空间不足」），部署成功后删除 TMP 中的脚本。单文件无固定大小上限。</div>';
+      appsList.innerHTML = '<div class="empty-note">暂无脚本。点「上传脚本」，从安装包的「脚本」文件夹里选一个 .sh 文件上传。</div>';
+      updateSetupChecklist();
       return;
     }
     appsList.innerHTML = "";
@@ -1401,7 +1460,102 @@ input[type="range"] { accent-color: var(--navy); }
       row.append(id, tools);
       appsList.appendChild(row);
     });
+    /* LibreVox 1.0.0：刚部署完且带“扩展”的脚本，提示下一步去配置（第 3 项） */
+    if (lastDeployedName) {
+      const target = apps.find((a) => a.name === lastDeployedName && a.extension === 1);
+      if (target) {
+        const hint = document.createElement("div");
+        hint.className = "deploy-hint";
+        const text = document.createElement("span");
+        text.textContent = "已部署「" + target.name + "」。下一步：点它的「扩展」，填 API Key 或拿配对码。";
+        const go = document.createElement("button");
+        go.type = "button"; go.className = "mini-btn"; go.textContent = "去配置";
+        go.addEventListener("click", () => { lastDeployedName = null; hint.remove(); openExtension(target.name, go); });
+        const x = document.createElement("button");
+        x.type = "button"; x.className = "deploy-hint-close"; x.textContent = "×"; x.setAttribute("aria-label", "关闭提示");
+        x.addEventListener("click", () => { lastDeployedName = null; hint.remove(); });
+        hint.append(text, go, x);
+        appsList.prepend(hint);
+      }
+    }
+    updateSetupChecklist();
   };
+
+  /* ---------- 首次使用四步清单（LibreVox 1.0.0，第 1 项） ----------
+     只读现有状态，不改任何现有逻辑：
+     - 第 2 步完成态：来自 /api/status 的 apps（refreshAppsFromStatus 传入）
+     - 第 4 步完成态：来自 /api/wakeword 的 words（wwLoad 传入）
+     - 第 1、3 步：后端没有“是否已改密码 / 是否已配置”的接口，只能由客户
+       自己点“已改好 / 已配好”（再点一次可撤销），点按记在浏览器本地，
+       不影响任何功能。整块包在 try/catch 里，清单出错绝不拖垮整页。 */
+  let setupApps = [];
+  let lastDeployedName = null;
+  let setupWasAllDone = false;
+  let setupUserExpanded = false;
+  const setupStore = {
+    get(key) { try { return localStorage.getItem(key) === "1"; } catch { return false; } },
+    set(key, value) { try { localStorage.setItem(key, value ? "1" : "0"); } catch { /* 忽略 */ } },
+  };
+  const setupTicked = (step) => setupStore.get("librevox-setup-" + step);
+  const updateSetupChecklist = () => {
+    try {
+      const card = $("setupChecklist");
+      if (!card || adminPage.hidden) return;
+      const hasApps = setupApps.length > 0;
+      const firstExt = setupApps.find((a) => a.extension === 1);
+      const hasWw = (wwData?.words?.length || 0) > 0;
+      const done1 = setupTicked(1);
+      const done3 = setupTicked(3);
+      const states = [done1, hasApps, done3, hasWw];
+      states.forEach((done, i) => {
+        const li = $("setupStep" + (i + 1));
+        if (li) li.classList.toggle("done", !!done);
+      });
+      const s2 = $("setupStep2State");
+      if (s2) s2.textContent = hasApps ? "✓ 已完成" : "待完成";
+      const s4 = $("setupStep4State");
+      if (s4) s4.textContent = hasWw ? "✓ 已完成" : "待完成";
+      const d1 = $("setupStep1Done");
+      if (d1) { d1.textContent = done1 ? "✓ 已改好" : "已改好"; d1.title = done1 ? "点按撤销" : ""; }
+      const d3 = $("setupStep3Done");
+      if (d3) { d3.textContent = done3 ? "✓ 已配好" : "已配好"; d3.title = done3 ? "点按撤销" : ""; }
+      const go3 = $("setupStep3Go");
+      if (go3) { go3.disabled = !firstExt; go3.title = firstExt ? "打开「" + firstExt.name + "」的脚本设置" : "先完成第 2 步：上传脚本"; }
+      const allDone = states.every(Boolean);
+      const doneLine = $("setupChecklistDone");
+      if (doneLine) doneLine.hidden = !allDone;
+      const sub = $("setupChecklistSub");
+      if (sub) sub.hidden = card.classList.contains("collapsed") || allDone;
+      if (allDone && !setupWasAllDone && !setupUserExpanded) card.classList.add("collapsed");
+      const list = $("setupSteps");
+      if (list) list.hidden = card.classList.contains("collapsed");
+      const toggle = $("setupChecklistToggle");
+      if (toggle) {
+        toggle.textContent = card.classList.contains("collapsed") ? "展开" : "收起";
+        toggle.setAttribute("aria-expanded", String(!card.classList.contains("collapsed")));
+      }
+      setupWasAllDone = allDone;
+    } catch { /* 清单绝不能拖垮整页 */ }
+  };
+  $("setupStep1Go").addEventListener("click", () => changePasswordButton.click());
+  $("setupStep1Done").addEventListener("click", () => { setupStore.set("librevox-setup-1", !setupTicked(1)); updateSetupChecklist(); });
+  $("setupStep2Go").addEventListener("click", () => uploadButton.click());
+  $("setupStep3Go").addEventListener("click", () => {
+    const firstExt = setupApps.find((a) => a.extension === 1);
+    if (firstExt) { lastDeployedName = null; openExtension(firstExt.name, $("setupStep3Go")); }
+  });
+  $("setupStep3Done").addEventListener("click", () => { setupStore.set("librevox-setup-3", !setupTicked(3)); updateSetupChecklist(); });
+  $("setupStep4Go").addEventListener("click", () => {
+    const panel = document.querySelector(".ww-panel");
+    if (panel) panel.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    if (typeof wwNameInput !== "undefined" && wwNameInput) wwNameInput.focus({ preventScroll: true });
+  });
+  $("setupChecklistToggle").addEventListener("click", () => {
+    const card = $("setupChecklist");
+    card.classList.toggle("collapsed");
+    setupUserExpanded = !card.classList.contains("collapsed");
+    updateSetupChecklist();
+  });
 
   /* ---------- Copyable codes: explicit extension field or labelled log text.
      HTTP LAN pages lack Clipboard API access: retain the user-click synchronous
@@ -2718,6 +2872,7 @@ input[type="range"] { accent-color: var(--navy); }
         if (j.ok) {
           appendLog("[上传] " + j.name + " 已部署（" + formatBytes(j.size) + "，/data 剩余 " + formatSize(j.data_free_kb) + "）" + (j.running ? "，正在运行" : ""));
           appendLog("[系统] 部署成功：" + j.name);
+          lastDeployedName = j.name;
           if (j.greeting_job === 1) appendLog("[系统] 正在生成问候音频");
           else if (j.greeting_job === -1) appendLog("[系统] 问候音频未启动生成，可在扩展中重试");
           refreshStorage();
@@ -3140,6 +3295,7 @@ input[type="range"] { accent-color: var(--navy); }
       if (!wwData) wwRender();
     }
     wwSchedule();
+    updateSetupChecklist();
   };
   const wwAdvancedVisible = () => wwAdvanced.open && !adminPage.hidden && !document.hidden;
   wwAdvanced.addEventListener("close", () => { if (!wwAdvanced.open) p05Stop(); });
