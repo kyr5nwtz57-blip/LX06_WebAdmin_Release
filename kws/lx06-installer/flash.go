@@ -171,7 +171,7 @@ func (a *App) onProgressLine(line string) {
 	a.setFlash(func(f *flashState) {
 		if f.phase == phaseWrite {
 			f.progress = 20 + p*70/100
-			f.message = fmt.Sprintf("写入 system0 分区：%d%%", p)
+			f.message = fmt.Sprintf("正在写入系统：%d%%", p)
 		}
 	})
 }
@@ -248,8 +248,8 @@ func (a *App) runFlash(pkg FwPackage) {
 		w = 1
 		a.setFlash(func(f *flashState) {
 			f.stepTotal++ // 本步骤占用 step 2，后续步骤号整体后移 1
-			f.step, f.stepLabel, f.progress = 2, "清空 DATA 分区", 5
-			f.message = "正在擦除音箱 DATA 分区（用户数据 / 网络配置 / 时间等）…"
+			f.step, f.stepLabel, f.progress = 2, "清空数据", 5
+			f.message = "正在擦除音箱数据（用户数据 / 网络配置 / 时间等）…"
 			f.wipeResult = "running"
 		})
 		wipeReport = a.wipeDataPartitions()
@@ -269,7 +269,7 @@ func (a *App) runFlash(pkg FwPackage) {
 	}
 
 	// ---- Step 3+w: set boot_part ----
-	a.setFlash(func(f *flashState) { f.step, f.stepLabel, f.progress = 3+w, "设置启动分区 boot0", 12 })
+	a.setFlash(func(f *flashState) { f.step, f.stepLabel, f.progress = 3+w, "设置启动分区", 12 })
 	if !a.bulkCmd("setenv boot_part boot0", "设置启动分区 boot0") {
 		return
 	}
@@ -278,7 +278,7 @@ func (a *App) runFlash(pkg FwPackage) {
 	}
 
 	// ---- Step 4+w: final saveenv ----
-	a.setFlash(func(f *flashState) { f.step, f.stepLabel, f.progress = 4+w, "保存环境变量", 16 })
+	a.setFlash(func(f *flashState) { f.step, f.stepLabel, f.progress = 4+w, "保存设置", 16 })
 	if !a.bulkCmd("saveenv", "保存环境变量 (saveenv)") {
 		return
 	}
@@ -288,15 +288,15 @@ func (a *App) runFlash(pkg FwPackage) {
 	// 日志传送目标（本机内网 IP:87）随 /lx06-log.conf 一并 append 进镜像。
 	if pkg.ID == "official-ssh" {
 		a.setFlash(func(f *flashState) {
-			f.step, f.stepLabel, f.phase, f.progress = 5+w, "烘焙 SSH 配置", phaseBake, 18
-			f.message = "把端口/密码/仅局域网 + 开机自启程序 + 日志传送目标合并进镜像（约 1 秒）…"
+			f.step, f.stepLabel, f.phase, f.progress = 5+w, "写入 SSH 配置", phaseBake, 18
+			f.message = "正在写入 SSH 配置和开机自启程序…"
 		})
 		outImg, tmpDir, err := a.bakeSSHConf(pkg, st.ssh, st.initApps, a.logf)
 		if err != nil {
 			if tmpDir != "" {
 				os.RemoveAll(tmpDir)
 			}
-			a.failFlash("镜像烘焙失败：" + err.Error())
+			a.failFlash("写入 SSH 配置失败：" + err.Error())
 			return
 		}
 		st.bakedTmp = tmpDir
@@ -307,7 +307,7 @@ func (a *App) runFlash(pkg FwPackage) {
 
 	// ---- partition system0（倒数第二步）----
 	a.setFlash(func(f *flashState) {
-		f.step, f.stepLabel, f.progress, f.phase = f.stepTotal-1, "写入 system0", 20, phaseWrite
+		f.step, f.stepLabel, f.progress, f.phase = f.stepTotal-1, "写入系统", 20, phaseWrite
 	})
 	if !a.partitionSystem0(firmware) {
 		return
@@ -325,7 +325,7 @@ func (a *App) runFlash(pkg FwPackage) {
 	// 等 15s 无刷机信号即从 system0 启动新系统——USB 不用拔。
 	a.setFlash(func(f *flashState) {
 		f.step, f.stepLabel, f.phase, f.progress = f.stepTotal, "自动重启", phaseReboot, 90
-		f.message = "正在让小爱重启（U-Boot 复位），设备将自动进入新系统，无需拔线…"
+		f.message = "正在让小爱重启，设备将自动进入新系统，无需拔线…"
 	})
 	rebooted := a.rebootDevice()
 
@@ -335,9 +335,9 @@ func (a *App) runFlash(pkg FwPackage) {
 	}
 	if wipeRun {
 		if wipedOK {
-			base += " DATA 分区已清空（出厂数据重置）：音箱开机后需重新配网，并做首启初始化。"
+			base += "数据已清空（出厂数据重置）：音箱开机后需重新配网，并做首启初始化。"
 		} else {
-			base += " 注意：未收到 DATA 分区擦除成功确认，旧数据可能保留，请查看刷机日志。"
+			base += " 注意：未收到数据擦除成功确认，旧数据可能保留，请查看刷机日志。"
 		}
 		if notice := wipeReport.Notice(); notice != "" {
 			base += " 附加提示：" + notice + "。"
@@ -585,7 +585,7 @@ func (a *App) waitUpdate(cmd *exec.Cmd) error {
 func (a *App) identifyPoll() (bool, string) {
 	a.setFlash(func(f *flashState) {
 		f.phase = phaseConnect
-		f.message = "等待设备：① 先把 USB 数据线插到小爱 Type-C 口（电脑端直插主板后置口）② 再给小爱断电、重新通电。U-Boot 检测到 USB 后停进刷机模式"
+		f.message = "等待设备：① 先把 USB 数据线插到小爱 Type-C 口（电脑端直插主板后置口）② 再给小爱断电、重新通电。"
 	})
 	// 0.2s 间隔：实测 update.exe identify 单次 84ms，200ms 一轮 ≈ 5 次/秒，
 	// 拔电-上电进入下载模式后 ~1s 内即可捕获（原 1.5s 间隔要 1.5s~3s）。

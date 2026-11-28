@@ -387,11 +387,11 @@ func (a *App) handleFlashStart(w http.ResponseWriter, r *http.Request) {
 	// 不要等用户接好 USB、设备识别完才在烘焙阶段失败（白等几十秒）。
 	if pkg.SSH {
 		if _, serr := os.Stat(a.mksquashfsExe()); serr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 		if _, berr := os.Stat(a.bakedBasePath(pkg)); berr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（official-ssh/root.squashfs 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（official-ssh/root.squashfs 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 	}
