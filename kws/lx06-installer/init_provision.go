@@ -89,7 +89,7 @@ func (a *App) logInitApps(apps []InitApp) {
 // 单程序崩溃不影响其它程序，也不拖慢开机。
 func buildInitLauncher() string {
 	return `#!/bin/sh
-# LX06 一键刷机工具生成（` + initMarker + `）——开机自启引导，请勿手工修改
+# OH2P 一键刷机工具生成（` + initMarker + `）——开机自启引导，请勿手工修改
 L=/data/lx06-init
 D=/data/init.d
 mkdir -p $D

@@ -18,6 +18,7 @@ import (
 // FwPackage describes one flashable firmware package directory.
 type FwPackage struct {
 	ID       string `json:"id"`
+	Model    string `json:"model"`
 	Name     string `json:"name"`
 	Desc     string `json:"desc"`
 	SSH      bool   `json:"ssh"`
@@ -31,10 +32,10 @@ type FwPackage struct {
 
 const maxLogLines = 2000
 
-// versionRe 从 SOURCE.txt 首行（如 "LX06 official 1.94.13 (unpatched ...)"）提取版本号。
+// versionRe 从 SOURCE.txt 首行（如 "LibreVox OH2P 1.0.0 - clean rebuild ..."）提取版本号。
 var versionRe = regexp.MustCompile(`\b(\d+\.\d+\.\d+)\b`)
 
-// App is the in-memory state of the LX06 flasher backend.
+// App is the in-memory state of the OH2P flasher backend.
 type App struct {
 	root      string
 	dataDir   string
@@ -81,7 +82,7 @@ func NewApp(root, dataDir string) (*App, error) {
 		startedAt: time.Now(),
 		logDone:   make(chan struct{}),
 	}
-	a.logf("LX06 一键刷机工具启动 v%s", a.version)
+	a.logf("OH2P 一键刷机工具启动 v%s", a.version)
 	a.logf("运行目录: %s", root)
 
 	// 日志落盘：data/flasher.log（追加）。GUI 窗口关掉后也能复盘刷机过程。
@@ -94,20 +95,23 @@ func NewApp(root, dataDir string) (*App, error) {
 		a.logf("日志落盘: %s", filepath.Join(dataDir, "flasher.log"))
 	}
 
-	// Firmware packages: official + official-ssh (LX04-style package dirs).
+	// Firmware packages: OH2P oh2p-official + oh2p-official-ssh.
+	// OH2P-only installer; the package list carries the model.
 	specs := []struct {
-		dir  string
-		id   string
-		name string
-		desc string
-		ssh  bool
+		dir   string
+		id    string
+		model string
+		name  string
+		desc  string
+		ssh   bool
 	}{
-		{"official", "official", "官方固件", "官方 1.94.13，不含 SSH/Web88", false},
-		{"official-ssh", "official-ssh", "官方固件 + SSH", "官方系统 + SSH89/Web88", true},
+		{"oh2p-official", "oh2p-official", "OH2P", "OH2P 官方固件", "OH2P 官方 1.58.6，不含 SSH/Web88", false},
+		{"oh2p-official-ssh", "oh2p-official-ssh", "OH2P", "OH2P 官方固件 + SSH", "OH2P 官方系统 + SSH89/Web88", true},
 	}
 	for _, s := range specs {
 		p := FwPackage{
 			ID:       s.id,
+			Model:    s.model,
 			Name:     s.name,
 			Desc:     s.desc,
 			SSH:      s.ssh,
@@ -117,7 +121,7 @@ func NewApp(root, dataDir string) (*App, error) {
 		if v, err := os.ReadFile(filepath.Join(p.Dir, "version.txt")); err == nil {
 			p.Version = strings.TrimSpace(string(v))
 		} else if v, err := os.ReadFile(filepath.Join(p.Dir, "SOURCE.txt")); err == nil {
-			// version.txt 缺失时回退解析 SOURCE.txt 首行（"LX06 official 1.94.13 ..."）
+			// version.txt 缺失时回退解析 SOURCE.txt 首行（"LibreVox OH2P 1.0.0 ..."）
 			if m := versionRe.FindStringSubmatch(string(v)); m != nil {
 				p.Version = m[1]
 			}
@@ -126,12 +130,14 @@ func NewApp(root, dataDir string) (*App, error) {
 			p.Present = true
 			p.Size = fi.Size()
 		}
-		a.packages = append(a.packages, p)
-		state := "就绪"
 		if !p.Present {
-			state = "缺失 (root.squashfs 未找到)"
+			// 只列出本安装包内含的固件：缺失的包不进列表，界面上不显示，
+			// 避免出现“固件缺失”的卡片（2026-11-28 OH2P 安装器）。
+			a.logf("固件包 %s: 缺失 (root.squashfs 未找到)，不列出", s.id)
+			continue
 		}
-		a.logf("固件包 %s: %s", s.id, state)
+		a.packages = append(a.packages, p)
+		a.logf("固件包 %s: 就绪", s.id)
 		// SHA256 仅供 UI 展示（刷机完整性由 preflightPackage 按 SHA256SUMS.txt
 		// 独立重算）。放后台算：慢盘/杀软介入时 70MB 哈希要数秒，不能挡在
 		// 窗口创建之前（2026-10-18 用户反馈：启动卡很久）。
@@ -387,11 +393,11 @@ func (a *App) handleFlashStart(w http.ResponseWriter, r *http.Request) {
 	// 不要等用户接好 USB、设备识别完才在烘焙阶段失败（白等几十秒）。
 	if pkg.SSH {
 		if _, serr := os.Stat(a.mksquashfsExe()); serr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 		if _, berr := os.Stat(a.bakedBasePath(pkg)); berr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（official-ssh/root.squashfs 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（" + pkg.ID + "/" + pkg.Firmware + " 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 	}
@@ -507,7 +513,7 @@ func (a *App) beginSSHApply(cfg SSHConfig) bool {
 		ssh:       cfg,
 	}
 	a.flash.startedAt = time.Now()
-	a.flash.pkgID = "official-ssh"
+	a.flash.pkgID = "oh2p-official-ssh"
 	return true
 }
 

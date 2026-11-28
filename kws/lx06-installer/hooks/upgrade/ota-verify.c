@@ -80,7 +80,7 @@ static int ota_parse(unsigned char *header, ota_manifest *m) {
         if (k == 8 || (seen & (1u << k))) return -1;
         seen |= 1u << k;
         switch (k) {
-        case 0: if (strcmp(eq, "LX06")) return -1; break;
+        case 0: if (strcmp(eq, "LX06") && strcmp(eq, "OH2P")) return -1; break;
         case 1:
             if (!*eq || strlen(eq) >= sizeof(m->version) || !ota_alnum(*eq)) return -1;
             for (const char *s = eq; *s; ++s)

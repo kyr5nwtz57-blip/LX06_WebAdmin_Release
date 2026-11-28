@@ -1,0 +1,163 @@
+Files lx06-official/bin/flash.sh and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/flash.sh differ
+diff: lx06-official/bin/kill: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/bin/kill: No such file or directory
+Files lx06-official/bin/ota and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/ota differ
+diff: lx06-official/bin/ps: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/bin/ps: No such file or directory
+Files lx06-official/bin/show_led and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/show_led differ
+Files lx06-official/bin/shut_led and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/shut_led differ
+Files lx06-official/bin/simple_dhcp.sh and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/simple_dhcp.sh differ
+Files lx06-official/bin/unbind_device.sh and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/unbind_device.sh differ
+diff: lx06-official/bin/w: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/bin/w: No such file or directory
+Files lx06-official/bin/wakeup.sh and /home/hatch/workspace/ota/lx06rc45-rootfs/bin/wakeup.sh differ
+diff: lx06-official/bin/watch: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/bin/watch: No such file or directory
+diff: lx06-official/etc/TZ: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/etc/TZ: No such file or directory
+Files lx06-official/etc/asound.conf and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/asound.conf differ
+Files lx06-official/etc/config/dropbear and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/config/dropbear differ
+Files lx06-official/etc/crontabs/root and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/crontabs/root differ
+Files lx06-official/etc/init.d/boot and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/boot differ
+Files lx06-official/etc/init.d/dropbear and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/dropbear differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06-keeper
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06-native-audio
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06-portwatch
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06-user
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06-watchdog
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06officialrouter
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06wakeword
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06webd
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: lx06xiaoai
+Files lx06-official/etc/init.d/mico_aivs_lab and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/mico_aivs_lab differ
+Files lx06-official/etc/init.d/pns and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/pns differ
+Files lx06-official/etc/init.d/statpoints_daemon and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/statpoints_daemon differ
+Files lx06-official/etc/init.d/wireless and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d/wireless differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: wireless.orig
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/init.d: xiaoai-recovery
+diff: lx06-official/etc/localtime: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/etc/localtime: No such file or directory
+Files lx06-official/etc/pam.d/common-auth and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/pam.d/common-auth differ
+Files lx06-official/etc/rc.d/K01wireless and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/K01wireless differ
+Files lx06-official/etc/rc.d/K50dropbear and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/K50dropbear differ
+Files lx06-official/etc/rc.d/K98boot and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/K98boot differ
+Files lx06-official/etc/rc.d/S10boot and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/S10boot differ
+Files lx06-official/etc/rc.d/S50dropbear and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/S50dropbear differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S54lx06xiaoai
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S55lx06-keeper
+Files lx06-official/etc/rc.d/S55pns and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/S55pns differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S60lx06-user
+Files lx06-official/etc/rc.d/S61wireless and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/S61wireless differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S62lx06wakeword
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S65lx06-portwatch
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S65lx06webd
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S70lx06-watchdog
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S71xiaoai-recovery
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S84lx06-native-audio
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d: S84lx06officialrouter
+Files lx06-official/etc/rc.d/S85mico_aivs_lab and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.d/S85mico_aivs_lab differ
+Files lx06-official/etc/rc.local and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/rc.local differ
+diff: lx06-official/etc/resolv.conf: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/etc/resolv.conf: No such file or directory
+Files lx06-official/etc/shadow and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/shadow differ
+Files lx06-official/etc/syslog-ng.conf and /home/hatch/workspace/ota/lx06rc45-rootfs/etc/syslog-ng.conf differ
+diff: lx06-official/lib/firmware/mrvl/bt_init_cfg.conf: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/lib/firmware/mrvl/bt_init_cfg.conf: No such file or directory
+diff: lx06-official/lib/firmware/mrvl/init_cfg.conf: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/lib/firmware/mrvl/init_cfg.conf: No such file or directory
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-firmware-version
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v10.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v11.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v12.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v13.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v14.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy-v45.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init-legacy.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-init.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs: lx06-ssh-default.conf
+diff: lx06-official/sbin/ip: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/sbin/ip: No such file or directory
+diff: lx06-official/usr/bin/WlanCalData_ext.conf: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/WlanCalData_ext.conf: No such file or directory
+Files lx06-official/usr/bin/dbclient and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/dbclient differ
+Files lx06-official/usr/bin/dropbearkey and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/dropbearkey differ
+diff: lx06-official/usr/bin/free: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/free: No such file or directory
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-dialog-light
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-dialogued
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-health-keeper
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-keeper
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-model-asr
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-model-audio
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-model-tool
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin: lx06-model-voice
+diff: lx06-official/usr/bin/pgrep: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/pgrep: No such file or directory
+diff: lx06-official/usr/bin/pkill: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/pkill: No such file or directory
+diff: lx06-official/usr/bin/pmap: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/pmap: No such file or directory
+diff: lx06-official/usr/bin/pwdx: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/pwdx: No such file or directory
+Files lx06-official/usr/bin/scp and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/scp differ
+diff: lx06-official/usr/bin/skill: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/skill: No such file or directory
+diff: lx06-official/usr/bin/slabtop: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/slabtop: No such file or directory
+diff: lx06-official/usr/bin/snice: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/snice: No such file or directory
+Files lx06-official/usr/bin/ssh and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/ssh differ
+diff: lx06-official/usr/bin/tload: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/tload: No such file or directory
+diff: lx06-official/usr/bin/top: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/top: No such file or directory
+diff: lx06-official/usr/bin/uptime: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/uptime: No such file or directory
+diff: lx06-official/usr/bin/vmstat: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/bin/vmstat: No such file or directory
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/include: lx06
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: account-http
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: account-mic-read
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: account-voice
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: account-wait
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: init-launch.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: keys
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: log-seed.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: lx06-portwatch.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: lx06-transport-adapter
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: lx06-watchdog.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: lx06-zram
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-audio-preflight
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-audio.sha256
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-config-lifecycle-client
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-tts-audio
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-tts-broker
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-tts-session-worker
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: native-url-audio
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: pamprobe
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: script-settings
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: ssh-apply.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: ssh-diag.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: ssh-lan.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: ssh-watch.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: ssh.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: wake-stack.json
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: wakeup.sh
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: wakeword
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: web
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: xiaoai
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: xiaoai-build-id
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/lib/lx06: xiaoai-recovery.sh
+Files lx06-official/usr/sbin/dropbear and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin/dropbear differ
+Files lx06-official/usr/sbin/easy_logcut and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin/easy_logcut differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin: lx06-db
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin: lx06-native-audio-supervisor
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin: lx06webd
+Files lx06-official/usr/sbin/rotate_stat_points and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin/rotate_stat_points differ
+Only in lx06-official/usr/sbin: rtwpriv
+Files lx06-official/usr/sbin/upload_stat_points and /home/hatch/workspace/ota/lx06rc45-rootfs/usr/sbin/upload_stat_points differ
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/share/lx06: control-word-asr.md
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/share/lx06: dialog-light-api.md
+Only in /home/hatch/workspace/ota/lx06rc45-rootfs/usr/share/lx06: official-command-router.md
+diff: lx06-official/usr/share/sound: No such file or directory
+diff: /home/hatch/workspace/ota/lx06rc45-rootfs/usr/share/sound: No such file or directory

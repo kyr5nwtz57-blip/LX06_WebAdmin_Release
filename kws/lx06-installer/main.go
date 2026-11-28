@@ -22,7 +22,7 @@ func releaseStamp() string {
 	return version
 }
 
-const windowTitle = "小爱音箱Pro LX06 一键刷机工具"
+const windowTitle = "OH2P 一键刷机工具"
 
 func appRoot() string {
 	if exe, err := os.Executable(); err == nil {
@@ -48,9 +48,9 @@ func defaultDataDir() string {
 	// A standard user may run a complete package from Program Files or a
 	// read-only share. UAC/status/log/firmware work files must remain writable.
 	if cache, err := os.UserCacheDir(); err == nil {
-		return filepath.Join(cache, "LX06Installer")
+		return filepath.Join(cache, "OH2PInstaller")
 	}
-	return filepath.Join(os.TempDir(), "LX06Installer")
+	return filepath.Join(os.TempDir(), "OH2PInstaller")
 }
 
 // indexArg returns the index of arg in os.Args, or -1.

@@ -6857,12 +6857,16 @@ static int ota_http_install_pregate(conn_t *c) {
     if (!ota_boot_env_cache_valid)
       return ota_http_reject(c, 503, "Service Unavailable",
                              "{\"ok\":false,\"error\":\"board_id_unavailable\"}");
-    /* 启动缓存兜底：board_id 开机后不变 */
+    /* 启动缓存兜底（board_id 在 OH2P 上随 boot 槽位/重启变化：7→8→9，见
+       PROVENANCE §22；读失败才用缓存，值本身不再作门禁） */
     snprintf(board, sizeof(board), "%s", ota_boot_env_cache_board);
   }
-  if (strcmp(board, "3") && strcmp(board, "5") && strcmp(board, "6") && strcmp(board, "10"))
-    return ota_http_reject(c, 422, "Unprocessable Entity",
-                           "{\"ok\":false,\"error\":\"device_model_unsupported\"}");
+  /* 2026-11-28 LibreVox OH2P: board_id 门禁已删。OH2P 的 board_id 不稳定
+     （boot0=7、boot1=8、重启后=9），allowlist 永远追不上（§18 加 7、§21
+     加 8、§22 又冒出 9）。机型匹配已由 ota-verify.c 的包 model 检查
+     （LX06||OH2P）保证，这道设备端门禁是多余的，故彻底去掉，不再按
+     board_id 值拒绝安装。board 变量保留仅供读失败诊断。 */
+  (void)board;
   n = ota_mtd_scan(ota_pregate_parts, 16);
   if (n <= 0)
     return ota_http_reject(c, 422, "Unprocessable Entity",

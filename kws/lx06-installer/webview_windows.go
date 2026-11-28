@@ -107,7 +107,7 @@ func runWebView(a *App) error {
 		// headless server keeps running until the user closes the process.
 		u := "http://" + listener.Addr().String() + "/?v=" + url.QueryEscape(version)
 		fmt.Fprintln(os.Stderr, "未检测到 WebView2 Runtime，已改用系统默认浏览器打开（本机可能为 Win10 未安装 Runtime）。")
-		fmt.Fprintln(os.Stderr, "工具在后台继续运行，请勿关闭进程；按 Ctrl+C 或任务管理器结束 LX06Installer.exe 即可退出。")
+		fmt.Fprintln(os.Stderr, "工具在后台继续运行，请勿关闭进程；按 Ctrl+C 或任务管理器结束 OH2PInstaller.exe 即可退出。")
 		fmt.Fprintln(os.Stderr, u)
 		_ = openInDefaultBrowser(u)
 		<-sigintCh()

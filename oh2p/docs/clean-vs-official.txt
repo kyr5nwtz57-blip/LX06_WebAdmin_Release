@@ -1,0 +1,85 @@
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/bin/flash.sh and clean-rootfs/bin/flash.sh differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/bin/kill: No such file or directory
+diff: clean-rootfs/bin/kill: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/bin/ota and clean-rootfs/bin/ota differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/bin/ps: No such file or directory
+diff: clean-rootfs/bin/ps: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/bin/w: No such file or directory
+diff: clean-rootfs/bin/w: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/bin/watch: No such file or directory
+diff: clean-rootfs/bin/watch: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/etc/TZ: No such file or directory
+diff: clean-rootfs/etc/TZ: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/config/dropbear and clean-rootfs/etc/config/dropbear differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/init.d/boot and clean-rootfs/etc/init.d/boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/init.d/dropbear and clean-rootfs/etc/init.d/dropbear differ
+Only in clean-rootfs/etc/init.d: lx06-keeper
+Only in clean-rootfs/etc/init.d: lx06-user
+Only in clean-rootfs/etc/init.d: lx06wakeword
+Only in clean-rootfs/etc/init.d: lx06webd
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/init.d/wireless and clean-rootfs/etc/init.d/wireless differ
+Only in clean-rootfs/etc/init.d: wireless.orig
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/etc/localtime: No such file or directory
+diff: clean-rootfs/etc/localtime: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/pam.d/common-auth and clean-rootfs/etc/pam.d/common-auth differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/K01wireless and clean-rootfs/etc/rc.d/K01wireless differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/K50dropbear and clean-rootfs/etc/rc.d/K50dropbear differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/K98boot and clean-rootfs/etc/rc.d/K98boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/S10boot and clean-rootfs/etc/rc.d/S10boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/S50dropbear and clean-rootfs/etc/rc.d/S50dropbear differ
+Only in clean-rootfs/etc/rc.d: S55lx06-keeper
+Only in clean-rootfs/etc/rc.d: S60lx06-user
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/etc/rc.d/S61wireless and clean-rootfs/etc/rc.d/S61wireless differ
+Only in clean-rootfs/etc/rc.d: S62lx06wakeword
+Only in clean-rootfs/etc/rc.d: S65lx06webd
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/etc/resolv.conf: No such file or directory
+diff: clean-rootfs/etc/resolv.conf: No such file or directory
+Only in clean-rootfs: lx06-firmware-version
+Only in clean-rootfs: lx06-init-legacy-v10.sh
+Only in clean-rootfs: lx06-init-legacy-v11.sh
+Only in clean-rootfs: lx06-init-legacy-v12.sh
+Only in clean-rootfs: lx06-init-legacy-v13.sh
+Only in clean-rootfs: lx06-init-legacy-v14.sh
+Only in clean-rootfs: lx06-init-legacy-v45.sh
+Only in clean-rootfs: lx06-init-legacy.sh
+Only in clean-rootfs: lx06-init.sh
+Only in clean-rootfs: lx06-ssh-default.conf
+Only in clean-rootfs: lx06-ssh-seq
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/sbin/ip: No such file or directory
+diff: clean-rootfs/sbin/ip: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/dbclient and clean-rootfs/usr/bin/dbclient differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/dropbearkey and clean-rootfs/usr/bin/dropbearkey differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/free: No such file or directory
+diff: clean-rootfs/usr/bin/free: No such file or directory
+Only in clean-rootfs/usr/bin: lx06-health-keeper
+Only in clean-rootfs/usr/bin: lx06-keeper
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/pgrep: No such file or directory
+diff: clean-rootfs/usr/bin/pgrep: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/pkill: No such file or directory
+diff: clean-rootfs/usr/bin/pkill: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/pmap: No such file or directory
+diff: clean-rootfs/usr/bin/pmap: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/pwdx: No such file or directory
+diff: clean-rootfs/usr/bin/pwdx: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/scp and clean-rootfs/usr/bin/scp differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/skill: No such file or directory
+diff: clean-rootfs/usr/bin/skill: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/slabtop: No such file or directory
+diff: clean-rootfs/usr/bin/slabtop: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/snice: No such file or directory
+diff: clean-rootfs/usr/bin/snice: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/ssh and clean-rootfs/usr/bin/ssh differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/tload: No such file or directory
+diff: clean-rootfs/usr/bin/tload: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/top: No such file or directory
+diff: clean-rootfs/usr/bin/top: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/uptime: No such file or directory
+diff: clean-rootfs/usr/bin/uptime: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/bin/vmstat: No such file or directory
+diff: clean-rootfs/usr/bin/vmstat: No such file or directory
+Only in clean-rootfs/usr/lib: lx06
+Files /home/hatch/workspace/ota/oh2p/rootfs-official/usr/sbin/dropbear and clean-rootfs/usr/sbin/dropbear differ
+Only in clean-rootfs/usr/sbin: lx06-db
+Only in clean-rootfs/usr/sbin: lx06webd
+diff: /home/hatch/workspace/ota/oh2p/rootfs-official/usr/share/sound: No such file or directory
+diff: clean-rootfs/usr/share/sound: No such file or directory

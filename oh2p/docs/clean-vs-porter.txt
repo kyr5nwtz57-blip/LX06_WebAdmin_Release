@@ -1,0 +1,62 @@
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/bin/kill: No such file or directory
+diff: clean-rootfs/bin/kill: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/bin/ps: No such file or directory
+diff: clean-rootfs/bin/ps: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/bin/w: No such file or directory
+diff: clean-rootfs/bin/w: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/bin/watch: No such file or directory
+diff: clean-rootfs/bin/watch: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/TZ: No such file or directory
+diff: clean-rootfs/etc/TZ: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/init.d/boot and clean-rootfs/etc/init.d/boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/init.d/lx06wakeword and clean-rootfs/etc/init.d/lx06wakeword differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/init.d/wireless and clean-rootfs/etc/init.d/wireless differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/inittab and clean-rootfs/etc/inittab differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/localtime: No such file or directory
+diff: clean-rootfs/etc/localtime: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/pam.d/common-auth and clean-rootfs/etc/pam.d/common-auth differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/rc.d/K01wireless and clean-rootfs/etc/rc.d/K01wireless differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/rc.d/K98boot and clean-rootfs/etc/rc.d/K98boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/rc.d/S10boot and clean-rootfs/etc/rc.d/S10boot differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/rc.d/S61wireless and clean-rootfs/etc/rc.d/S61wireless differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/rc.d/S62lx06wakeword and clean-rootfs/etc/rc.d/S62lx06wakeword differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/etc/resolv.conf: No such file or directory
+diff: clean-rootfs/etc/resolv.conf: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/lx06-firmware-version and clean-rootfs/lx06-firmware-version differ
+Only in /home/hatch/workspace/ota/oh2p/rootfs-ssh: lx06-init.d
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/lx06-ssh-default.conf and clean-rootfs/lx06-ssh-default.conf differ
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/sbin/ip: No such file or directory
+diff: clean-rootfs/sbin/ip: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/free: No such file or directory
+diff: clean-rootfs/usr/bin/free: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/pgrep: No such file or directory
+diff: clean-rootfs/usr/bin/pgrep: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/pkill: No such file or directory
+diff: clean-rootfs/usr/bin/pkill: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/pmap: No such file or directory
+diff: clean-rootfs/usr/bin/pmap: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/pwdx: No such file or directory
+diff: clean-rootfs/usr/bin/pwdx: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/skill: No such file or directory
+diff: clean-rootfs/usr/bin/skill: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/slabtop: No such file or directory
+diff: clean-rootfs/usr/bin/slabtop: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/snice: No such file or directory
+diff: clean-rootfs/usr/bin/snice: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/tload: No such file or directory
+diff: clean-rootfs/usr/bin/tload: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/top: No such file or directory
+diff: clean-rootfs/usr/bin/top: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/uptime: No such file or directory
+diff: clean-rootfs/usr/bin/uptime: No such file or directory
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/bin/vmstat: No such file or directory
+diff: clean-rootfs/usr/bin/vmstat: No such file or directory
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/wake-stack.json and clean-rootfs/usr/lib/lx06/wake-stack.json differ
+Only in /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/wakeword: pinyin-hex.tsv
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/wakeword/watch-ww.sh and clean-rootfs/usr/lib/lx06/wakeword/watch-ww.sh differ
+Only in /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/wakeword: ww-daemon.sh
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/wakeword/ww-record.sh and clean-rootfs/usr/lib/lx06/wakeword/ww-record.sh differ
+Files /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/lib/lx06/web/index.html and clean-rootfs/usr/lib/lx06/web/index.html differ
+Only in clean-rootfs/usr/lib/lx06: xiaoai
+diff: /home/hatch/workspace/ota/oh2p/rootfs-ssh/usr/share/sound: No such file or directory
+diff: clean-rootfs/usr/share/sound: No such file or directory

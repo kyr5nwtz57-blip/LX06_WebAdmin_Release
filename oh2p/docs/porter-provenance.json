@@ -1,0 +1,848 @@
+[
+ {
+  "path": "etc/init.d/lx06-keeper",
+  "kind": "added",
+  "porter": "cc1d9a9098c7217e",
+  "rc45": "cc1d9a9098c7217e",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/init.d/lx06-user",
+  "kind": "added",
+  "porter": "a9d5ba99e180d46f",
+  "rc45": "a9d5ba99e180d46f",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/init.d/lx06wakeword",
+  "kind": "added",
+  "porter": "a51f0310fb942d7b",
+  "rc45": "37c1a7164423f647",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/init.d/lx06webd",
+  "kind": "added",
+  "porter": "c759604ab081b0f7",
+  "rc45": "c759604ab081b0f7",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/init.d/wireless.orig",
+  "kind": "added",
+  "porter": "972e152fb2d9cc5e",
+  "rc45": "954ac4ee47b8fc49",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/S55lx06-keeper",
+  "kind": "added",
+  "porter": "cc1d9a9098c7217e",
+  "rc45": "cc1d9a9098c7217e",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/rc.d/S60lx06-user",
+  "kind": "added",
+  "porter": "a9d5ba99e180d46f",
+  "rc45": "a9d5ba99e180d46f",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/rc.d/S62lx06wakeword",
+  "kind": "added",
+  "porter": "a51f0310fb942d7b",
+  "rc45": "37c1a7164423f647",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/S65lx06webd",
+  "kind": "added",
+  "porter": "c759604ab081b0f7",
+  "rc45": "c759604ab081b0f7",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-firmware-version",
+  "kind": "added",
+  "porter": "86fd5255dfae214a",
+  "rc45": "421c99b823312b01",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "lx06-init-legacy-v10.sh",
+  "kind": "added",
+  "porter": "3ae3c55156fd52f2",
+  "rc45": "3ae3c55156fd52f2",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy-v11.sh",
+  "kind": "added",
+  "porter": "5f4789f3c9e8d3a5",
+  "rc45": "5f4789f3c9e8d3a5",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy-v12.sh",
+  "kind": "added",
+  "porter": "dfa6673347dc96d7",
+  "rc45": "dfa6673347dc96d7",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy-v13.sh",
+  "kind": "added",
+  "porter": "9af698af71747066",
+  "rc45": "9af698af71747066",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy-v14.sh",
+  "kind": "added",
+  "porter": "726dfc5733749884",
+  "rc45": "726dfc5733749884",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy-v45.sh",
+  "kind": "added",
+  "porter": "01e41537e6a16acd",
+  "rc45": "01e41537e6a16acd",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init-legacy.sh",
+  "kind": "added",
+  "porter": "aec012b748b1ad30",
+  "rc45": "aec012b748b1ad30",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-init.sh",
+  "kind": "added",
+  "porter": "1c4e9570580300eb",
+  "rc45": "1c4e9570580300eb",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "lx06-ssh-default.conf",
+  "kind": "added",
+  "porter": "6e1a177c9a9a4616",
+  "rc45": "81c5f34a1703bb3e",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "lx06-ssh-seq",
+  "kind": "added",
+  "porter": "9a271f2a916b0b6e",
+  "rc45": null,
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/bin/lx06-health-keeper",
+  "kind": "added",
+  "porter": "fe7615884a7448d4",
+  "rc45": "fe7615884a7448d4",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/bin/lx06-keeper",
+  "kind": "added",
+  "porter": "c2c96279bab5ccd6",
+  "rc45": "c2c96279bab5ccd6",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/account-http",
+  "kind": "added",
+  "porter": "9c15fb7f35defaaf",
+  "rc45": "9c15fb7f35defaaf",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/account-mic-read",
+  "kind": "added",
+  "porter": "94235ce75c3439a5",
+  "rc45": "94235ce75c3439a5",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/account-voice",
+  "kind": "added",
+  "porter": "0444e2826e3f9737",
+  "rc45": "0444e2826e3f9737",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/account-wait",
+  "kind": "added",
+  "porter": "9a9c1085720bd7c3",
+  "rc45": "9a9c1085720bd7c3",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/did-width-fix.so",
+  "kind": "added",
+  "porter": "baca5090b77ed1ac",
+  "rc45": "baca5090b77ed1ac",
+  "oh2p_off": null,
+  "lx06_off": "baca5090b77ed1ac",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/init-launch.sh",
+  "kind": "added",
+  "porter": "ad34a53ed7c614ae",
+  "rc45": "ad34a53ed7c614ae",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/keys/dropbear_rsa_host_key",
+  "kind": "added",
+  "porter": "23bef46f1039e1ae",
+  "rc45": "23bef46f1039e1ae",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/log-seed.sh",
+  "kind": "added",
+  "porter": "cba8420e1cdf4fd0",
+  "rc45": "cba8420e1cdf4fd0",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/lx06-portwatch.sh",
+  "kind": "added",
+  "porter": "e733ca168894b984",
+  "rc45": "e733ca168894b984",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/lx06-transport-adapter",
+  "kind": "added",
+  "porter": "573e56f768a39ac8",
+  "rc45": "573e56f768a39ac8",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/lx06-watchdog.sh",
+  "kind": "added",
+  "porter": "e8a6f96be73e3dc2",
+  "rc45": "e8a6f96be73e3dc2",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/lx06-zram",
+  "kind": "added",
+  "porter": "5da29bde84f7eb94",
+  "rc45": "5da29bde84f7eb94",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-audio-preflight",
+  "kind": "added",
+  "porter": "5ab1d7082fab33a1",
+  "rc45": "5ab1d7082fab33a1",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-audio.sha256",
+  "kind": "added",
+  "porter": "86f20d55f0240c85",
+  "rc45": "86f20d55f0240c85",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-config-lifecycle-client",
+  "kind": "added",
+  "porter": "ca9598f4e1b85ed8",
+  "rc45": "ca9598f4e1b85ed8",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-tts-audio",
+  "kind": "added",
+  "porter": "5935fe3cd0309192",
+  "rc45": "5935fe3cd0309192",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-tts-broker",
+  "kind": "added",
+  "porter": "03d1ab2a99938c96",
+  "rc45": "03d1ab2a99938c96",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-tts-session-worker",
+  "kind": "added",
+  "porter": "1fe7e759c66191c9",
+  "rc45": "1fe7e759c66191c9",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/native-url-audio",
+  "kind": "added",
+  "porter": "5fbb0b6eed26217e",
+  "rc45": "5fbb0b6eed26217e",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/pamprobe",
+  "kind": "added",
+  "porter": "ae6c28aa3baf6814",
+  "rc45": "ae6c28aa3baf6814",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/script-settings",
+  "kind": "added",
+  "porter": "2cde3f033f6a9bd4",
+  "rc45": "2cde3f033f6a9bd4",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/ssh-apply.sh",
+  "kind": "added",
+  "porter": "6eb8dd7aa3aa8942",
+  "rc45": "6eb8dd7aa3aa8942",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/ssh-diag.sh",
+  "kind": "added",
+  "porter": "1c795acf0aea4473",
+  "rc45": "1c795acf0aea4473",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/ssh-lan.sh",
+  "kind": "added",
+  "porter": "55d7aba3dbceb139",
+  "rc45": "55d7aba3dbceb139",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/ssh-watch.sh",
+  "kind": "added",
+  "porter": "15881fb0cabee096",
+  "rc45": "15881fb0cabee096",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/ssh.sh",
+  "kind": "added",
+  "porter": "4ac516932ab1b01b",
+  "rc45": "4ac516932ab1b01b",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wake-stack.json",
+  "kind": "added",
+  "porter": "b153c6bd643880cc",
+  "rc45": "0c69f7f3d5f2a621",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/lib/lx06/wakeup.sh",
+  "kind": "added",
+  "porter": "e1adb692ff1771b0",
+  "rc45": "e1adb692ff1771b0",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/kws-supervisor",
+  "kind": "added",
+  "porter": "51666d9ad36de8f9",
+  "rc45": "51666d9ad36de8f9",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/paired-capture-v1",
+  "kind": "added",
+  "porter": "004b8184b715d072",
+  "rc45": "004b8184b715d072",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/pinyin-hex.tsv",
+  "kind": "added",
+  "porter": "7327b5e99bf68009",
+  "rc45": null,
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/wake_cloud_asr",
+  "kind": "added",
+  "porter": "0e6cc90195914759",
+  "rc45": "0e6cc90195914759",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/wake_sample_commit",
+  "kind": "added",
+  "porter": "76f02e68a5529a21",
+  "rc45": "76f02e68a5529a21",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/wakeword_calibrate",
+  "kind": "added",
+  "porter": "883cd4726ba582c5",
+  "rc45": "883cd4726ba582c5",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/wakeword_template",
+  "kind": "added",
+  "porter": "f4c568967f8296c6",
+  "rc45": "f4c568967f8296c6",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/watch-ww.sh",
+  "kind": "added",
+  "porter": "6d37e09a6c5dbae8",
+  "rc45": "6d37e09a6c5dbae8",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-beep.wav",
+  "kind": "added",
+  "porter": "b57d2df23db72ae3",
+  "rc45": "b57d2df23db72ae3",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-daemon.sh",
+  "kind": "added",
+  "porter": "8bfa3db6fd9f3bd9",
+  "rc45": null,
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-enroll-asr.sh",
+  "kind": "added",
+  "porter": "f907d46583dd9a58",
+  "rc45": "f907d46583dd9a58",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-prompt.mp3",
+  "kind": "added",
+  "porter": "62e33d38d14a1ce9",
+  "rc45": "62e33d38d14a1ce9",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-ready.wav",
+  "kind": "added",
+  "porter": "dd6e5c3aaa8d02a6",
+  "rc45": "dd6e5c3aaa8d02a6",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-record.sh",
+  "kind": "added",
+  "porter": "88745d4c3013dcae",
+  "rc45": "4cc2013205ce07cc",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-sample-store.sh",
+  "kind": "added",
+  "porter": "c754a600e41f9884",
+  "rc45": "c754a600e41f9884",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-test.mp3",
+  "kind": "added",
+  "porter": "e61eff41fd101fee",
+  "rc45": "e61eff41fd101fee",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww-train.sh",
+  "kind": "added",
+  "porter": "5481f97218d00469",
+  "rc45": "5481f97218d00469",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/ww_store",
+  "kind": "added",
+  "porter": "aba35950d777740d",
+  "rc45": "aba35950d777740d",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/wakeword/xw.mp3",
+  "kind": "added",
+  "porter": "8ffe22c0ae08b75b",
+  "rc45": "8ffe22c0ae08b75b",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/web/favicon.ico",
+  "kind": "added",
+  "porter": "82a07e45fb7b9aa0",
+  "rc45": "82a07e45fb7b9aa0",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/web/index.html",
+  "kind": "added",
+  "porter": "6910012dace5c2f2",
+  "rc45": "6910012dace5c2f2",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/xiaoai-build-id",
+  "kind": "added",
+  "porter": "b064d870f62f4ac7",
+  "rc45": "b064d870f62f4ac7",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/lib/lx06/xiaoai-recovery.sh",
+  "kind": "added",
+  "porter": "8601355bbfadf5f3",
+  "rc45": "8601355bbfadf5f3",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/sbin/lx06-db",
+  "kind": "added",
+  "porter": "0d1f33dc853035ac",
+  "rc45": "0d1f33dc853035ac",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/sbin/lx06webd",
+  "kind": "added",
+  "porter": "502c3fdd3132f3e9",
+  "rc45": "502c3fdd3132f3e9",
+  "oh2p_off": null,
+  "lx06_off": null,
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "bin/flash.sh",
+  "kind": "modified",
+  "porter": "15b5d895819c8d84",
+  "rc45": "dfc836d7826c7deb",
+  "oh2p_off": "1b084357ba349b38",
+  "lx06_off": "09146fa2669392e3",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "bin/ota",
+  "kind": "modified",
+  "porter": "e18a7870ceb7132f",
+  "rc45": "fd5ae41cf5522c26",
+  "oh2p_off": "7d4faa9b395b060e",
+  "lx06_off": "24289ea83ddccff2",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/config/dropbear",
+  "kind": "modified",
+  "porter": "f5e05517de5d89b8",
+  "rc45": "f5e05517de5d89b8",
+  "oh2p_off": "35f340f5019f104b",
+  "lx06_off": "35f340f5019f104b",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/init.d/boot",
+  "kind": "modified",
+  "porter": "519885ede1d8c8f7",
+  "rc45": "397dcf8cc74de32b",
+  "oh2p_off": "ae2ee0ac1b41cdbc",
+  "lx06_off": "2633f61412fbec98",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/init.d/dropbear",
+  "kind": "modified",
+  "porter": "339b3907bc7bee9c",
+  "rc45": "339b3907bc7bee9c",
+  "oh2p_off": "cc64cf16f9bb6ca7",
+  "lx06_off": "cc64cf16f9bb6ca7",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/init.d/wireless",
+  "kind": "modified",
+  "porter": "efb8afd55b430c16",
+  "rc45": "4f47026ab972bfb4",
+  "oh2p_off": "972e152fb2d9cc5e",
+  "lx06_off": "954ac4ee47b8fc49",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/inittab",
+  "kind": "modified",
+  "porter": "ed6e06d71332c0af",
+  "rc45": "aa5a11ec3cec7942",
+  "oh2p_off": "aa5a11ec3cec7942",
+  "lx06_off": "aa5a11ec3cec7942",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/pam.d/common-auth",
+  "kind": "modified",
+  "porter": "b17bc1da0fec6471",
+  "rc45": "940b1d73b4d7d193",
+  "oh2p_off": "5cd676afe52a923f",
+  "lx06_off": "5cd676afe52a923f",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/K01wireless",
+  "kind": "modified",
+  "porter": "efb8afd55b430c16",
+  "rc45": "4f47026ab972bfb4",
+  "oh2p_off": "972e152fb2d9cc5e",
+  "lx06_off": "954ac4ee47b8fc49",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/K50dropbear",
+  "kind": "modified",
+  "porter": "339b3907bc7bee9c",
+  "rc45": "339b3907bc7bee9c",
+  "oh2p_off": "cc64cf16f9bb6ca7",
+  "lx06_off": "cc64cf16f9bb6ca7",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/rc.d/K98boot",
+  "kind": "modified",
+  "porter": "519885ede1d8c8f7",
+  "rc45": "397dcf8cc74de32b",
+  "oh2p_off": "ae2ee0ac1b41cdbc",
+  "lx06_off": "2633f61412fbec98",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/S10boot",
+  "kind": "modified",
+  "porter": "519885ede1d8c8f7",
+  "rc45": "397dcf8cc74de32b",
+  "oh2p_off": "ae2ee0ac1b41cdbc",
+  "lx06_off": "2633f61412fbec98",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "etc/rc.d/S50dropbear",
+  "kind": "modified",
+  "porter": "339b3907bc7bee9c",
+  "rc45": "339b3907bc7bee9c",
+  "oh2p_off": "cc64cf16f9bb6ca7",
+  "lx06_off": "cc64cf16f9bb6ca7",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "etc/rc.d/S61wireless",
+  "kind": "modified",
+  "porter": "efb8afd55b430c16",
+  "rc45": "4f47026ab972bfb4",
+  "oh2p_off": "972e152fb2d9cc5e",
+  "lx06_off": "954ac4ee47b8fc49",
+  "prov": "PORTER-GLUE (differs from all)"
+ },
+ {
+  "path": "usr/bin/dbclient",
+  "kind": "modified",
+  "porter": "8d35788f8761c649",
+  "rc45": "8d35788f8761c649",
+  "oh2p_off": "5b45a3321244a1df",
+  "lx06_off": "5b45a3321244a1df",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/bin/dropbearkey",
+  "kind": "modified",
+  "porter": "8d35788f8761c649",
+  "rc45": "8d35788f8761c649",
+  "oh2p_off": "5b45a3321244a1df",
+  "lx06_off": "5b45a3321244a1df",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/bin/scp",
+  "kind": "modified",
+  "porter": "8d35788f8761c649",
+  "rc45": "8d35788f8761c649",
+  "oh2p_off": "5b45a3321244a1df",
+  "lx06_off": "5b45a3321244a1df",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/bin/ssh",
+  "kind": "modified",
+  "porter": "8d35788f8761c649",
+  "rc45": "8d35788f8761c649",
+  "oh2p_off": "5b45a3321244a1df",
+  "lx06_off": "5b45a3321244a1df",
+  "prov": "RC45-IDENTICAL"
+ },
+ {
+  "path": "usr/sbin/dropbear",
+  "kind": "modified",
+  "porter": "8d35788f8761c649",
+  "rc45": "8d35788f8761c649",
+  "oh2p_off": "5b45a3321244a1df",
+  "lx06_off": "5b45a3321244a1df",
+  "prov": "RC45-IDENTICAL"
+ }
+]

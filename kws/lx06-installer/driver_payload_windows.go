@@ -34,7 +34,7 @@ func stageWorldCupDriver(source, arch string) (string, func(), error) {
 	}
 	// Stage only under an administrator-writable local directory. PnPUtil
 	// always sees a short local path, even when the ZIP was extracted remotely.
-	dir, err := os.MkdirTemp(system, "LX06-WC-")
+	dir, err := os.MkdirTemp(system, "OH2P-WC-")
 	if err != nil {
 		return "", nil, fmt.Errorf("无法暂存 WorldCup 驱动：%w", err)
 	}

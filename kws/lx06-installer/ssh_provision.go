@@ -54,7 +54,7 @@ const (
 func buildProbeScript(port int, lanOnly bool) string {
 	var sb strings.Builder
 	sb.WriteString("#!/bin/sh\n")
-	sb.WriteString("# LX06 一键刷机工具生成（" + sshHookMarker + "）——请勿手工修改\n")
+	sb.WriteString("# OH2P 一键刷机工具生成（" + sshHookMarker + "）——请勿手工修改\n")
 	sb.WriteString("D=" + sshDataDir + "\n")
 	sb.WriteString("mkdir -p $D\n")
 	sb.WriteString("mkdir -p /data/etc/dropbear\n")

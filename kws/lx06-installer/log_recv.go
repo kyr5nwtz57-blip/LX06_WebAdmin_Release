@@ -1,6 +1,6 @@
 package main
 
-// 日志接收端：刷机工具运行期间在 0.0.0.0:87 监听，接收 LX06 设备
+// 日志接收端：刷机工具运行期间在 0.0.0.0:87 监听，接收 OH2P 设备
 // （S70 看门狗，88/89 双死异常重启前）POST 上来的系统日志。
 // 对应设备端：hooks/robust/lx06-watchdog.sh 的 send_crash_log()。
 //
@@ -82,9 +82,9 @@ func allowFirewallInbound(a *App) {
 		out, err := cmd.CombinedOutput()
 		return string(out), err
 	}
-	_, _ = runNetsh("advfirewall", "firewall", "delete", "rule", "name=LX06 日志接收 87")
+	_, _ = runNetsh("advfirewall", "firewall", "delete", "rule", "name=OH2P 日志接收 87")
 	out, err := runNetsh("advfirewall", "firewall", "add", "rule",
-		"name=LX06 日志接收 87", "dir=in", "action=allow", "protocol=TCP",
+		"name=OH2P 日志接收 87", "dir=in", "action=allow", "protocol=TCP",
 		fmt.Sprintf("localport=%d", logRecvPort), "enable=yes")
 	if err != nil {
 		a.logf("[日志接收] 防火墙放行未自动添加（%v %s）。若收不到设备日志且本机防火墙开启，请手动放行 TCP %d 入站",
@@ -107,7 +107,7 @@ func (d *logReceiver) handleLog(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	if r.Method != http.MethodPost {
 		w.WriteHeader(http.StatusMethodNotAllowed)
-		fmt.Fprintln(w, "POST /log — LX06 设备日志接收端")
+		fmt.Fprintln(w, "POST /log — OH2P 设备日志接收端")
 		return
 	}
 	body, err := io.ReadAll(io.LimitReader(r.Body, logRecvMaxBytes))
@@ -133,7 +133,7 @@ func (d *logReceiver) handleStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, "LX06 日志接收端运行中（端口 %d）。\n", logRecvPort)
+	fmt.Fprintf(w, "OH2P 日志接收端运行中（端口 %d）。\n", logRecvPort)
 	fmt.Fprintf(w, "本机内网 IPv4: %s\n", detectLanIPv4())
 	fmt.Fprintf(w, "刷机包会把该地址烘焙进设备；设备异常重启前自动 POST /log。\n")
 }
