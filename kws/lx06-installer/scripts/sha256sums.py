@@ -1,8 +1,8 @@
-"""Write per-package integrity manifests (LX04 layout):
+"""Write per-package integrity manifests (LX06 layout):
    <pkg>/SHA256SUMS.txt  (3 columns: hash  size  name, relative to pkg dir)
    <pkg>/version.txt     (single line firmware version)
    <pkg>/SOURCE.txt      (key=value provenance)
-Invoked by build_release.py: sha256sums.py <release_dir> (reads official-ssh/firmware.json)
+Invoked by build_release.py: sha256sums.py <release_dir> (reads lx06-official-ssh/firmware.json)
 """
 from __future__ import annotations
 
@@ -18,10 +18,10 @@ CDN = "http://api.miwifi.com/rs/grayupgrade/v2/lx06 (stable channel)"
 
 # pkg dir -> (firmware file, version line, source label, patch note)
 PKGS = {
-    "official": ("root.squashfs", "unpatched",
+    "lx06-official": ("root.squashfs", "unpatched",
                  "LX06 official 1.94.13 (unpatched root.squashfs)",
                  "extracted from official stable base; no patch applied"),
-    "official-ssh": ("root.squashfs", "", "", ""),
+    "lx06-official-ssh": ("root.squashfs", "", "", ""),
     "official-hooked": ("root.squashfs", "1.94.13 + boot hook",
                         "LX06 1.94.13 hooked base (stock + boot() tail hook)",
                         "hook calls /usr/lib/lx06/ssh-apply.sh + init-launch.sh at boot; "
@@ -39,10 +39,10 @@ def sha256_of(path: Path) -> str:
 
 def main() -> None:
     release = Path(sys.argv[1])
-    metadata = json.loads((release / "official-ssh/firmware.json").read_text(encoding="utf-8"))
-    actual = sha256_of(release / "official-ssh/root.squashfs")
+    metadata = json.loads((release / "lx06-official-ssh/firmware.json").read_text(encoding="utf-8"))
+    actual = sha256_of(release / "lx06-official-ssh/root.squashfs")
     if actual != metadata["sha256"]:
-        raise SystemExit("official-ssh image SHA256 does not match firmware.json; refusing to relabel it")
+        raise SystemExit("lx06-official-ssh image SHA256 does not match firmware.json; refusing to relabel it")
     if metadata["feature"] != "mfcc-lifter32" or metadata["model_version"] != 8:
         raise SystemExit("unexpected wake feature/model version")
     version = metadata["version"]
@@ -64,7 +64,7 @@ def main() -> None:
             version_line=package_metadata['version']
             label=f"LX06 official 1.94.13 base + DID int64 fix ({version_line}; {pkg})"
             note='DID correction only at verified miio_helper response_dinfo call sites; original device identity and keys; no DATA payload'
-        if pkg == "official-ssh":
+        if pkg == "lx06-official-ssh":
             version_line = version
             label = f"LX06 official 1.94.13 + SSH89/Web88 + MFCC v8 ({version})"
             note = ("candidate; acceptance_complete=" + str(metadata["acceptance_complete"]).lower() +

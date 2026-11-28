@@ -94,7 +94,7 @@ func NewApp(root, dataDir string) (*App, error) {
 		a.logf("日志落盘: %s", filepath.Join(dataDir, "flasher.log"))
 	}
 
-	// Firmware packages: official + official-ssh (LX04-style package dirs).
+	// Firmware packages: lx06-official + lx06-official-ssh (LX06-style package dirs).
 	specs := []struct {
 		dir  string
 		id   string
@@ -102,8 +102,8 @@ func NewApp(root, dataDir string) (*App, error) {
 		desc string
 		ssh  bool
 	}{
-		{"official", "official", "官方固件", "官方 1.94.13，不含 SSH/Web88", false},
-		{"official-ssh", "official-ssh", "官方固件 + SSH", "官方系统 + SSH89/Web88", true},
+		{"lx06-official", "lx06-official", "LX06 官方固件", "官方 1.94.13，不含 SSH/Web88", false},
+		{"lx06-official-ssh", "lx06-official-ssh", "LX06 官方固件 + SSH", "官方系统 + SSH89/Web88", true},
 	}
 	for _, s := range specs {
 		p := FwPackage{
@@ -387,11 +387,11 @@ func (a *App) handleFlashStart(w http.ResponseWriter, r *http.Request) {
 	// 不要等用户接好 USB、设备识别完才在烘焙阶段失败（白等几十秒）。
 	if pkg.SSH {
 		if _, serr := os.Stat(a.mksquashfsExe()); serr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "mksquashfs 工具缺失（tools/mksquashfs.exe 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 		if _, berr := os.Stat(a.bakedBasePath(pkg)); berr != nil {
-			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（official-ssh/root.squashfs 未随包携带），无法烘焙 SSH 配置。"})
+			a.writeJSON(w, http.StatusBadRequest, map[string]any{"error": "SSH base 镜像缺失（lx06-official-ssh/root.squashfs 未随包携带），无法写入 SSH 配置。"})
 			return
 		}
 	}
@@ -507,7 +507,7 @@ func (a *App) beginSSHApply(cfg SSHConfig) bool {
 		ssh:       cfg,
 	}
 	a.flash.startedAt = time.Now()
-	a.flash.pkgID = "official-ssh"
+	a.flash.pkgID = "lx06-official-ssh"
 	return true
 }
 

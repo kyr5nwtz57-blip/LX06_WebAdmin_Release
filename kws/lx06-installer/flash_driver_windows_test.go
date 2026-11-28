@@ -57,7 +57,7 @@ func TestDriverInstallRejectsMissingPayloadAndBusyFlash(t *testing.T) {
 	if a.drvBusy {
 		t.Fatal("missing payload launched install")
 	}
-	a.beginFlash("official", SSHConfig{}, nil, false)
+	a.beginFlash("lx06-official", SSHConfig{}, nil, false)
 	r = a.installDriver()
 	if r["ok"] != false {
 		t.Fatal(r)

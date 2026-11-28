@@ -164,9 +164,9 @@ func TestV20WebdUploadToTmpAndSpaceCheck(t *testing.T) {
 // TestV20ImageBootChain 从发布镜像直接验证 boot 链（真机同源 root.squashfs）：
 // 单一开机入口 = S60 lx06-user + keeper；rc.local 中性化；boot 钩子只播种。
 func TestV20ImageBootChain(t *testing.T) {
-	baseImg := filepath.Join("official-ssh", "root.squashfs")
+	baseImg := filepath.Join("lx06-official-ssh", "root.squashfs")
 	if _, err := os.Stat(baseImg); err != nil {
-		t.Skipf("official-ssh image missing: %s", baseImg)
+		t.Skipf("lx06-official-ssh image missing: %s", baseImg)
 	}
 	root := extractImgRoot(t, baseImg)
 
@@ -247,8 +247,8 @@ func TestV20ImageBootChain(t *testing.T) {
 // 用户程序仍只能由 S60 → init.sh 进入 keeper；不能增加其他用户入口。
 // 小爱原厂闹钟/定时提醒/cron 服务必须原样保留（自启动开关关闭时它们照常运行）。
 func TestV20ImageRcDMinimalDeltaAndVendorServices(t *testing.T) {
-	stockImg := filepath.Join("official", "root.squashfs")
-	baseImg := filepath.Join("official-ssh", "root.squashfs")
+	stockImg := filepath.Join("lx06-official", "root.squashfs")
+	baseImg := filepath.Join("lx06-official-ssh", "root.squashfs")
 	for _, p := range []string{stockImg, baseImg} {
 		if _, err := os.Stat(p); err != nil {
 			t.Skipf("image missing: %s", p)

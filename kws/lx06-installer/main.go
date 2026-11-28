@@ -22,7 +22,7 @@ func releaseStamp() string {
 	return version
 }
 
-const windowTitle = "小爱音箱Pro LX06 一键刷机工具"
+const windowTitle = "LX06 一键刷机工具"
 
 func appRoot() string {
 	if exe, err := os.Executable(); err == nil {
