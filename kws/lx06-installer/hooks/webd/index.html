@@ -819,7 +819,7 @@ input[type="range"] { accent-color: var(--navy); }
 
           <section class="upload-panel apps-panel" aria-labelledby="appsTitle">
             <div class="panel-heading">
-              <div><span class="panel-kicker">脚本中心</span><h2 id="appsTitle">脚本维护</h2></div>
+              <div><span class="panel-kicker">脚本中心</span><h2 id="appsTitle">脚本中心</h2></div>
               <div class="apps-head-tools">
                 <span class="file-name" id="appsCount"></span>
                 <button class="mini-btn" id="sshLogButton" type="button" title="查看 SSH 服务日志（认证/连接），支持开关与清理">SSH日志</button>
@@ -1014,6 +1014,7 @@ input[type="range"] { accent-color: var(--navy); }
         </div>
         <progress id="upgradeProgress" max="100" value="0" aria-label="升级包上传进度" style="width:100%" hidden></progress>
         <p class="form-message dialog-message" id="upgradeStatus" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+        <p class="dialog-hint">「仅校验」只检查升级包能不能用，不安装。</p>
         <div class="dialog-actions">
           <button class="dialog-button" id="upgradeCheck" type="button">仅校验</button>
           <button class="dialog-button dialog-button-primary" id="upgradeVerify" type="button">上传并升级</button>
@@ -1045,8 +1046,8 @@ input[type="range"] { accent-color: var(--navy); }
     <div class="modal-backdrop" id="extensionModal" hidden>
       <section class="password-dialog" role="dialog" aria-modal="true" aria-labelledby="extensionTitle">
         <div class="dialog-heading">
-          <div><span class="panel-kicker" id="extensionScript">脚本扩展</span><h2 id="extensionTitle">扩展</h2></div>
-          <button class="dialog-close" id="extensionClose" type="button" aria-label="关闭扩展窗口">×</button>
+          <div><span class="panel-kicker" id="extensionScript">脚本设置</span><h2 id="extensionTitle">脚本设置</h2></div>
+          <button class="dialog-close" id="extensionClose" type="button" aria-label="关闭脚本设置窗口">×</button>
         </div>
         <div class="extension-scroll">
         <ol id="extensionSteps" aria-label="设置步骤" hidden></ol>
@@ -1448,7 +1449,7 @@ input[type="range"] { accent-color: var(--navy); }
       b.addEventListener("click", () => uninstallScript(a.name));
       if (a.extension === 1) {
         const xb = document.createElement("button");
-        xb.type = "button"; xb.className = "mini-btn"; xb.textContent = "扩展";
+        xb.type = "button"; xb.className = "mini-btn"; xb.textContent = "设置";
         xb.addEventListener("click", () => openExtension(a.name, xb));
         acts.append(xb);
       }
@@ -1467,7 +1468,7 @@ input[type="range"] { accent-color: var(--navy); }
         const hint = document.createElement("div");
         hint.className = "deploy-hint";
         const text = document.createElement("span");
-        text.textContent = "已部署「" + target.name + "」。下一步：点它的「扩展」，填 API Key 或拿配对码。";
+        text.textContent = "已部署「" + target.name + "」。下一步：点它的「设置」，填 API Key 或拿配对码。";
         const go = document.createElement("button");
         go.type = "button"; go.className = "mini-btn"; go.textContent = "去配置";
         go.addEventListener("click", () => { lastDeployedName = null; hint.remove(); openExtension(target.name, go); });
@@ -2871,7 +2872,7 @@ input[type="range"] { accent-color: var(--navy); }
           appendLog("[系统] 部署成功：" + j.name);
           lastDeployedName = j.name;
           if (j.greeting_job === 1) appendLog("[系统] 正在生成问候音频");
-          else if (j.greeting_job === -1) appendLog("[系统] 问候音频未启动生成，可在扩展中重试");
+          else if (j.greeting_job === -1) appendLog("[系统] 问候音频未启动生成，可在脚本设置中重试");
           refreshStorage();
           consoleTick();
         } else {

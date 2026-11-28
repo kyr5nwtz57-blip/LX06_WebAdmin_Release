@@ -233,7 +233,7 @@ button{cursor:pointer}
           <div class="panel-head">
             <div>
               <h2>第 3 步 · 选择刷机包</h2>
-              <p>两种刷机包都会覆盖 system0 分区。用户数据只有勾选「清空 DATA」才会擦除，不勾选则原样保留。写入期间请勿拔线。</p>
+              <p>两种刷机包都会覆盖系统。用户数据只有勾选「清空数据」才会擦除，不勾选则原样保留。写入期间请勿拔线。</p>
             </div>
             <button class="btn ghost" id="flashBackToDriver" onclick="setFlashStep(1)">返回驱动检测</button>
           </div>
@@ -241,7 +241,7 @@ button{cursor:pointer}
             <article class="firmware-card firmware-option recommend sshroot" data-pkg="official-ssh">
               <div>
                 <h2>官方固件 + SSH</h2>
-                <p>基于官方 1.94.13。开启 SSH89 和 Web88，支持独立上传用户脚本。刷完登录 http://&lt;音箱IP&gt;:88（默认密码 DB_COOPER）改密与部署脚本；两种打断模式的脚本已分别放入配套目录。</p>
+                <p>基于官方 1.94.13。刷完后用浏览器打开管理页面，上传脚本、改密码。先在米家 App 里查看音箱的 IP 地址，再打开 http://&lt;音箱IP&gt;:88（默认密码 DB_COOPER）。</p>
                 <div class="firmware-meta" data-meta="official-ssh"></div>
               </div>
               <button class="btn primary" data-start="official-ssh" onclick="openFlash('official-ssh')">开始刷机</button>
@@ -249,7 +249,7 @@ button{cursor:pointer}
             <article class="firmware-card firmware-option" data-pkg="official">
               <div>
                 <h2>官方固件</h2>
-                <p>基于官方 1.94.13。不含 SSH 和 Web88，保留官方使用方式。</p>
+                <p>基于官方 1.94.13。没有管理页面，不能上传脚本，保留官方使用方式。</p>
                 <div class="firmware-meta" data-meta="official"></div>
               </div>
               <button class="btn" data-start="official" onclick="openFlash('official')">开始刷机</button>
@@ -261,7 +261,7 @@ button{cursor:pointer}
           <div class="panel-head">
             <div>
               <h2>第 4 步 · 刷写进度</h2>
-              <p>开始后：① 先插 USB 数据线 ② 再给小爱断电重上电。刷写完成后程序自动让小爱重启（U-Boot 复位），设备自动进入新系统，无需拔线。</p>
+              <p>开始后：① 先插 USB 数据线 ② 再给小爱断电重上电。刷写完成后音箱会自动重启，进入新系统，无需拔线。</p>
             </div>
             <div class="actions">
               <button class="btn ghost" id="flashBackToFirmware" onclick="goFlashStep(2)">返回选择刷机包</button>
@@ -282,10 +282,10 @@ button{cursor:pointer}
             <div>
               <div class="stages">
                 <div class="stage">识别设备</div>
-                <div class="stage" id="stageWipe" style="display:none">清空 DATA</div>
+                <div class="stage" id="stageWipe" style="display:none">清空数据</div>
                 <div class="stage">设置启动延时</div>
                 <div class="stage">设置启动分区</div>
-                <div class="stage" id="stageBake" data-bake-only>烘焙 SSH 配置</div>
+                <div class="stage" id="stageBake" data-bake-only>写入 SSH 配置</div>
                 <div class="stage">写入系统</div>
                 <div class="stage">自动重启</div>
               </div>
@@ -330,16 +330,16 @@ button{cursor:pointer}
 <div class="modal" id="sshModal">
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sshModalTitle">
     <h3 id="sshModalTitle">开始刷写 · 官方固件 + SSH</h3>
-    <p>将覆盖 system0 分区。是否在写入前清空 DATA 分区（用户数据/网络配置），请勾选下方选项。确认后软件会提示您接好 USB 数据线，并给小爱断电后重新上电（重新供电一次）进入刷机模式。SSH 配置会烘焙进固件，开机即生效。</p>
+    <p>刷机将覆盖系统。是否在写入前清空数据（用户数据/网络配置），请勾选下方选项。确认后软件会提示您接好 USB 数据线，并给小爱断电后重新上电（重新供电一次）进入刷机模式。SSH 配置会随固件一起写入，开机即生效。</p>
     <div class="ssh-fixed-note" aria-label="SSH 固定配置（零配置刷机）">
       <div class="ssh-fixed-row"><span class="k">SSH 端口</span><span class="v">89（仅局域网）</span></div>
       <div class="ssh-fixed-row"><span class="k">SSH 密码</span><span class="v">DB_COOPER</span></div>
-      <div class="ssh-fixed-row"><span class="k">HTTP 控制台</span><span class="v">http://&lt;音箱IP&gt;:88（同密码）</span></div>
-      <p class="ssh-fixed-tip">无需填写任何配置，直接点「确认开始刷机」即可。刷完后浏览器登录上方 HTTP 控制台（默认密码 <code>DB_COOPER</code>）可自行修改密码、上传部署脚本、重启小爱；修改密码即时生效，SSH 与 HTTP 共用同一密码。</p>
+      <div class="ssh-fixed-row"><span class="k">管理页面</span><span class="v">http://&lt;音箱IP&gt;:88（同密码）</span></div>
+      <p class="ssh-fixed-tip">无需填写任何配置，直接点「确认开始刷机」即可。刷完后先在米家 App 里查看音箱的 IP 地址，再用浏览器打开上方管理页面（默认密码 <code>DB_COOPER</code>），可自行修改密码、上传脚本、重启小爱；修改密码即时生效，SSH 与管理页面共用同一密码。</p>
     </div>
     <div class="wipe-row" style="margin-top:14px">
       <input type="checkbox" id="wipeChkModal">
-      <span class="wipe-text"><b>清空 DATA 分区（出厂数据重置）</b><small>设备识别后、写入系统前，先擦除音箱 DATA 分区：用户数据、网络配置、时间等全部恢复出厂。适合音箱进不了系统 / 黄灯卡死 / 想彻底重置时勾选；不勾选则保留原有用户数据。</small></span>
+      <span class="wipe-text"><b>清空数据（出厂数据重置）</b><small>设备识别后、写入系统前，先擦除音箱数据：用户数据、网络配置、时间等全部恢复出厂。适合音箱进不了系统 / 黄灯卡死 / 想彻底重置时勾选；不勾选则保留原有用户数据。</small></span>
     </div>
     <div class="feedback info" id="sshModalFeedback" hidden aria-live="polite" style="margin-top:14px"></div>
     <div class="dialog-actions">
@@ -381,7 +381,7 @@ function setFlashStep(step){
       if(driverReady())setFlashFeedback('驱动已就绪。点击"下一步：选择刷机包"继续。','success');
       else setFlashFeedback('Amlogic USB 驱动未就绪。请先点击"安装/修复驱动"，完成后再重新检测。','info');
     }else if(flashStep===2){
-      setFlashFeedback('请选择要写入的刷机包。两种刷机包都会覆盖 system0 分区。用户数据只有勾选「清空 DATA」才会擦除。','info');
+      setFlashFeedback('请选择要写入的刷机包。两种刷机包都会覆盖系统。用户数据只有勾选「清空数据」才会擦除。','info');
     }
   }
   $$('.panel[data-flash-panel]').forEach(p=>{p.hidden=Number(p.dataset.flashPanel)!==flashStep});
@@ -539,12 +539,12 @@ function applyFlashStatus(status){
   const fail=f.done&&(f.phase==='error'||f.phase==='cancelled');
   const {ssh,all:stages}=stageLayout(f);
   // backend step -> stage index (step 0=校验 shows no active stage)
-  // 勾选清空 DATA 时 step 2 被擦除占用、后续步骤号 +1：先折回基础号再映射
+  // 勾选清空数据 时 step 2 被擦除占用、后续步骤号 +1：先折回基础号再映射
   let activeStage=-1;
   if(f.active){
     const w=f.wipeData?1:0;
     if(f.step===2&&f.wipeData){
-      activeStage=1; // 正在清空 DATA
+      activeStage=1; // 正在清空数据
     }else{
       const s=f.step<=1?f.step:f.step-w;
       if(ssh){
@@ -578,7 +578,7 @@ function applyFlashStatus(status){
   const note=$('#sshNote');
   if(f.packageID==='official-ssh'&&(f.active||complete)){
     note.hidden=false;
-    note.innerHTML='SSH 与 HTTP 控制台已烘焙进固件，开机即生效（零配置：端口 89 / 密码 DB_COOPER / 仅局域网）。音箱联网后：<br><code>ssh root@&lt;音箱IP&gt;</code>，或浏览器打开 <code>http://&lt;音箱IP&gt;:88</code>（同密码）修改密码、上传部署脚本、重启小爱。';
+    note.innerHTML='SSH 和管理页面已随固件写入，开机即生效（默认密码 DB_COOPER，仅限家庭局域网内访问）。先在米家 App 里查看音箱的 IP 地址，再用浏览器打开 <code>http://&lt;音箱IP&gt;:88</code>，先改密码，再上传脚本、录制唤醒词。';
   }else{
     note.hidden=true;
   }
@@ -586,9 +586,9 @@ function applyFlashStatus(status){
   const wipeDone=$('#wipeDone');
   if(f.active||complete||fail){
     wipeDone.hidden=false;
-    const wipeMessages={pending:'清空 DATA：已开启，等待设备识别后执行',running:'清空 DATA：正在执行，请保持连接',succeeded:'清空 DATA：已确认完成',unconfirmed:'清空 DATA：未收到擦除成功确认，请查看刷机日志'};
+    const wipeMessages={pending:'清空数据：已开启，等待设备识别后执行',running:'清空数据：正在执行，请保持连接',succeeded:'清空数据：已确认完成',unconfirmed:'清空数据：未收到擦除成功确认，请查看刷机日志'};
     const result=f.wipeResult||(f.wipeData?'pending':'skipped');
-    wipeDone.textContent=f.wipeData?(wipeMessages[result]||wipeMessages.pending):'清空 DATA：未开启，保留原有用户数据';
+    wipeDone.textContent=f.wipeData?(wipeMessages[result]||wipeMessages.pending):'清空数据：未开启，保留原有用户数据';
     if(f.wipeData&&f.wipeNotice)wipeDone.textContent+='。'+f.wipeNotice;
     wipeDone.className='wipe-done '+(result==='succeeded'?'yes':(result==='unconfirmed'?'warning':'no'));
   }else{
@@ -597,12 +597,12 @@ function applyFlashStatus(status){
   renderDriver(status.driver);
   if(f.active&&flashStep!==3)setFlashStep(3);
   if(flashStep===3){
-    if(complete)setFlashFeedback(f.wipeResult==='unconfirmed'?'系统写入完成；DATA 擦除未确认成功，请查看日志后人工确认。':'刷写完成，请等待音箱启动，首次启动约 1 分钟。',f.wipeResult==='unconfirmed'?'error':'success');
+    if(complete)setFlashFeedback(f.wipeResult==='unconfirmed'?'系统写入完成；数据擦除未确认成功，请查看日志后人工确认。':'刷写完成，请等待音箱启动，首次启动约 1 分钟。',f.wipeResult==='unconfirmed'?'error':'success');
     else if(f.done&&f.phase==='error')setFlashFeedback('刷写失败，请查看进度卡片及刷机日志中的具体原因。','error');
     else if(f.done&&f.phase==='cancelled')setFlashFeedback('已取消刷机。设备状态未变，可重新开始。','info');
     else if(f.active&&f.step===0)setFlashFeedback('正在校验固件完整性（SHA256）…','pending');
     else if(f.active&&f.step<=1)setFlashFeedback('等待设备：① 先把 USB 数据线插到小爱 Type-C 口（电脑端直插主板后置口）② 再给小爱断电、重新通电。','pending');
-    else if(f.active&&f.wipeData&&f.step===2)setFlashFeedback('正在清空 DATA 分区（出厂数据重置：用户数据 / 网络配置 / 时间等）…','pending');
+    else if(f.active&&f.wipeData&&f.step===2)setFlashFeedback('正在清空数据（出厂数据重置：用户数据 / 网络配置 / 时间等）…','pending');
     else if(f.active&&f.phase==='reboot')setFlashFeedback(f.message||'正在确认自动重启，请保持连接…','pending');
     else setFlashFeedback('正在刷写设备，请保持数据线连接，不要关闭软件。','pending');
   }
@@ -679,7 +679,7 @@ function collectSSH(){
 function setSSHModalFeedback(message,kind='info'){const el=$('#sshModalFeedback');if(!el)return;if(!message){el.hidden=true;el.textContent='';return}el.hidden=false;el.textContent=message;el.className='feedback '+kind}
 function openSSHModal(){
   setSSHModalFeedback('');
-  // V44 默认勾选：刷机包默认清空 DATA（启动链全在固件内，清空后自动重建
+  // V44 默认勾选：刷机包默认清空数据（启动链全在固件内，清空后自动重建
   // /data/init.sh；本地唤醒词 MFCC 程序来自固件）。想保留配网/录音库
   // 的开发设备手动取消勾选。
   $('#wipeChkModal').checked=true;
@@ -699,9 +699,9 @@ function openFlash(id){
     openSSHModal();
     return;
   }
-  const ok=confirm('开始刷写：'+firmwareNames[id]+'\n\n将覆盖 system0 分区。\n开始后请接好 USB 数据线，并给小爱断电后重新上电（重新供电一次）进入刷机模式。');
+  const ok=confirm('开始刷写：'+firmwareNames[id]+'\n\n刷机将覆盖系统。\n开始后请接好 USB 数据线，并给小爱断电后重新上电（重新供电一次）进入刷机模式。');
   if(!ok)return;
-  const wipe=confirm('是否清空 DATA 分区（出厂数据重置）？\n\n确定 = 清空（用户数据/网络配置/时间全部恢复出厂）\n取消 = 保留原有用户数据');
+  const wipe=confirm('是否清空数据（出厂数据重置）？\n\n确定 = 清空（用户数据/网络配置/时间全部恢复出厂）\n取消 = 保留原有用户数据');
   startFlash(id,null,wipe);
 }
 async function startFlash(id,ssh,wipe){
@@ -735,7 +735,7 @@ async function startFlash(id,ssh,wipe){
   }
 }
 
-// 清空 DATA 选项：在「确认开始刷机」弹窗里勾选（wipeChkModal），
+// 清空数据 选项：在「确认开始刷机」弹窗里勾选（wipeChkModal），
 // 经 /api/flash/start 的 wipeData 字段一次性提交，不再有等待步骤二次修改。
 
 async function copyLogs(){
