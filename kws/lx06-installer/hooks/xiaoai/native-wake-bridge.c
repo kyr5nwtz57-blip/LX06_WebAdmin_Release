@@ -11,6 +11,7 @@
 #include <string.h>
 #include <sys/file.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 #include <syslog.h>
 #include <time.h>
 #include <unistd.h>
@@ -51,6 +52,8 @@ static asr_callback upload_asr;
 static int stream_source; /* 0=disabled/no wake, 1=official, 2=local */
 static int stream_allowed = 1; /* Preserve non-KWS stock ASR/multi-round starts. */
 static int official_pending;
+static int deferred_wuw_only;
+static uint32_t deferred_log_id;
 static int script_active;
 static pthread_mutex_t deferred_lock = PTHREAD_MUTEX_INITIALIZER;
 static unsigned char deferred_pcm[96000];
@@ -60,6 +63,8 @@ static float deferred_angle;
 static unsigned pending_polls;
 static void discard_official_pending(void) {
     deferred_bytes=0;
+    deferred_log_id=0;
+    __atomic_store_n(&deferred_wuw_only,0,__ATOMIC_RELEASE);
     __atomic_store_n(&official_pending,0,__ATOMIC_RELEASE);
 }
 /* Stock wake and WUW callbacks can overlap in this process. Join its
@@ -68,18 +73,33 @@ static void discard_official_pending(void) {
 static int stock_lease_users;
 static int stock_lease_fd;
 static int stock_lease_take(void) {
-    int count=__atomic_load_n(&stock_lease_users,__ATOMIC_ACQUIRE);
-    for(;;) {
-        if(count<0 || count==INT_MAX) return 0;
+    const struct { long sec, nsec; } brief = {0, 200000};
+    for(unsigned wait_trans=0; wait_trans<50;) {
+        int count=__atomic_load_n(&stock_lease_users,__ATOMIC_ACQUIRE);
+        if(count==INT_MAX) return 0;
+        if(count<0) {
+            ++wait_trans;
+            (void)syscall(SYS_nanosleep,&brief,NULL);
+            continue;
+        }
         int next=count ? count+1 : -1;
         if(!__atomic_compare_exchange_n(&stock_lease_users,&count,next,0,
                                         __ATOMIC_ACQ_REL,__ATOMIC_ACQUIRE)) continue;
         if(count) return 1;
-        int fd=lx06_session_take_idle();
+        int fd=-1;
+        for(unsigned attempt=0; attempt<50; ++attempt) {
+            fd=lx06_session_take_idle();
+            if(fd>=0) break;
+            /* Brief LOCK_SH contention from raw capture or status observers
+             * must not fail an idle official wake or drop its WUW packet. */
+            if(errno!=EWOULDBLOCK || lx06_session_busy()) break;
+            (void)syscall(SYS_nanosleep,&brief,NULL);
+        }
         stock_lease_fd=fd;
         __atomic_store_n(&stock_lease_users,fd>=0 ? 1 : 0,__ATOMIC_RELEASE);
         return fd>=0;
     }
+    return 0;
 }
 static void stock_lease_release(void) {
     int saved=errno, count=__atomic_load_n(&stock_lease_users,__ATOMIC_ACQUIRE);
@@ -182,30 +202,84 @@ void lx06_native_audio(const void *pcm,unsigned bytes) {
     history_pos=(history_pos+bytes)%sizeof(history);
     if(history_used<sizeof(history)) history_used+=bytes;
 }
-static void forward_wuw_guarded(unsigned flags,const void *pcm,int bytes,unsigned offset,void *extra) {
+#if defined(__arm__) && !defined(LX06_NATIVE_BIND_SELFTEST)
+#include "wake-log.h"
+static uint32_t official_log_id;
+static unsigned official_log_started;
+
+static unsigned official_log_clock(void) {
+    struct timespec now;
+    return clock_gettime(CLOCK_MONOTONIC, &now) ? 0 : (unsigned)now.tv_sec;
+}
+
+static void official_log_begin(void) {
+    unsigned now = official_log_clock();
+    __atomic_store_n(&official_log_id, 0, __ATOMIC_RELEASE);
+    uint32_t id = wake_log_store(WAKE_LOG_OFFICIAL, 0, NULL, 0, NULL, 0);
+    __atomic_store_n(&official_log_started, now, __ATOMIC_RELAXED);
+    __atomic_store_n(&official_log_id, id, __ATOMIC_RELEASE);
+}
+
+/* Snapshot the ID before traversing a stock callback or retaining its PCM
+ * so a newer wake cannot acquire the older callback's recording. */
+static uint32_t official_log_current(void) {
+    uint32_t id = __atomic_load_n(&official_log_id, __ATOMIC_ACQUIRE);
+    unsigned start = __atomic_load_n(&official_log_started, __ATOMIC_RELAXED);
+    unsigned now = official_log_clock();
+    return id && start && now-start <= 3 ? id : 0;
+}
+
+static void official_log_pcm(uint32_t id, const void *pcm, int bytes) {
+    if (!pcm || bytes <= 0 || (bytes & 1) || bytes > WAKE_LOG_AUDIO_MAX) return;
+    if (id && id == official_log_current())
+        (void)wake_log_store(WAKE_LOG_OFFICIAL, id, pcm, (size_t)bytes, NULL, 0);
+}
+#else
+static inline void official_log_begin(void) {}
+static inline uint32_t official_log_current(void) { return 0; }
+static inline void official_log_pcm(uint32_t id, const void *pcm, int bytes) { (void)id; (void)pcm; (void)bytes; }
+#endif
+
+static void forward_wuw_guarded(unsigned flags,const void *pcm,int bytes,unsigned offset,void *extra,uint32_t log_id) {
     int saved=errno;
     wuw_callback fn=__atomic_load_n(&upload_wuw,__ATOMIC_ACQUIRE);
     if(!fn || !official_enabled()) { errno=saved; return; }
+    /* Suspect WUW is OEM diagnostic data. Share the idle lease with the
+     * physical capture tap and leave ASR routing and wake ownership alone. */
+    if(flags & 0xff00) {
+        int lease=lx06_session_lock_idle(LOCK_SH);
+        if(lease>=0) {
+            if(!__atomic_load_n(&official_pending,__ATOMIC_ACQUIRE)) {
+                errno=saved;
+                fn(flags,pcm,bytes,offset,extra);
+            }
+            close(lease);
+        }
+        errno=saved;
+        return;
+    }
     if(__atomic_load_n(&official_pending,__ATOMIC_ACQUIRE) || !stock_lease_take()) {
-        /* Native WUW can arrive while the old cloud/player are shutting down.
-         * Preserve its real audio boundary until the owner releases its lock. */
+        /* Native WUW can arrive while the old cloud/player are shutting down,
+         * or briefly contend with a status reader. Preserve its real audio
+         * boundary and schedule replay even if wake was already delivered. */
         pthread_mutex_lock(&deferred_lock);
-        if(!(flags & 0xff00) && __atomic_load_n(&official_pending,__ATOMIC_ACQUIRE)!=2 &&
-           pcm && bytes>0 && bytes<=(int)sizeof(deferred_pcm)) {
+        int pending=__atomic_load_n(&official_pending,__ATOMIC_ACQUIRE);
+        if(pending!=2 && pcm && bytes>0 && bytes<=(int)sizeof(deferred_pcm)) {
             memcpy(deferred_pcm,pcm,(size_t)bytes); deferred_bytes=bytes;
             deferred_flags=flags; deferred_offset=offset;
+            deferred_log_id=log_id;
+            if(!pending) __atomic_store_n(&deferred_wuw_only,1,__ATOMIC_RELEASE);
         }
         pthread_mutex_unlock(&deferred_lock);
-        syslog(LOG_WARNING,"lx06-native: deferred wuw flags=%u bytes=%d",flags,bytes);
+        syslog(LOG_WARNING,"lx06-native: deferred wuw flags=%u bytes=%d pending=%d",flags,bytes,pending);
         errno=saved; return;
     }
-    if(!(flags & 0xff00)) {
-        stock_epoch_advance();
-        __atomic_store_n(&stream_source,1,__ATOMIC_RELEASE);
-    }
+    stock_epoch_advance();
+    __atomic_store_n(&stream_source,1,__ATOMIC_RELEASE);
     syslog(LOG_WARNING,"lx06-native: wuw flags=%u bytes=%d offset=%u",flags,bytes,offset);
     errno=saved;
     fn(flags,pcm,bytes,offset,extra);
+    official_log_pcm(log_id,pcm,bytes);
     __atomic_store_n(&stream_allowed,1,__ATOMIC_RELEASE);
     stock_lease_release();
 }
@@ -215,7 +289,7 @@ static void forward_wuw(unsigned flags,const void *pcm,int bytes,unsigned offset
 #if defined(__arm__) || defined(LX06_NATIVE_BIND_SELFTEST)
     if(!mdspeech_hold_wuw(flags,pcm,bytes,offset))
 #endif
-    forward_wuw_guarded(flags,pcm,bytes,offset,extra);
+    forward_wuw_guarded(flags,pcm,bytes,offset,extra,official_log_current());
     (void)pthread_setcancelstate(cancel_state,NULL);
 }
 void register_data_upload_callback(void *a,void *b,void *c,void *d) {
@@ -254,9 +328,10 @@ static void record_wake(const char *kind, unsigned event, float angle) {
         int n=snprintf(line,sizeof(line),"%s %u %u\n",kind,++wake_serial,event);
         (void)write(fd,line,(size_t)n); close(fd);
     }
-    if (event == 1 && !strcmp(kind, "official"))
+    if (event == 1 && !strcmp(kind, "official")) {
+        official_log_begin();
         syslog(LOG_WARNING, "lx06-native: official event=1 唤醒词：小爱同学");
-    else
+    } else
         syslog(LOG_WARNING,"lx06-native: %s event=%u angle=%.1f",kind,event,(double)angle);
 }
 /* Script routing consumes a local win from Xiaomi's distributed wake service.
@@ -273,6 +348,7 @@ static unsigned mdspeech_generation;
 static char mdspeech_script[65];
 struct mdspeech_wuw {
     unsigned flags, offset;
+    uint32_t log_id;
     int bytes;
     unsigned char pcm[];
 };
@@ -292,18 +368,19 @@ static void mdspeech_replay_wuw(struct mdspeech_wuw *held) {
     if (!held) return;
     /* The stock callback consumes flags, PCM and size. Its producer's
      * opaque extra pointer is no longer live when arbitration completes. */
-    forward_wuw_guarded(held->flags,held->pcm,held->bytes,held->offset,NULL);
+    forward_wuw_guarded(held->flags,held->pcm,held->bytes,held->offset,NULL,held->log_id);
     free(held);
 }
 
 static int mdspeech_hold_wuw(unsigned flags,const void *pcm,int bytes,unsigned offset) {
     if (flags & 0xff00) return 0;
     uint64_t now = lx06_idle_epoch_now_ms();
-    int handled = 0;
+    uint32_t log_id = official_log_current();
+    int handled = 0, log_late = 0;
     pthread_mutex_lock(&mdspeech_lock);
     if (now && now < mdspeech_drop_late_wuw) {
         mdspeech_drop_late_wuw = 0;
-        handled = 1;
+        handled = log_late = 1;
     } else if (now && now < mdspeech_deadline && mdspeech_script[0]) {
         /* Keep the confirmed keyword data with this arbitration. Sending it
          * early leaves stale cloud wake audio when the winner goes to a script. */
@@ -313,6 +390,7 @@ static int mdspeech_hold_wuw(unsigned flags,const void *pcm,int bytes,unsigned o
         if (held) {
             held->flags = flags;
             held->offset = offset;
+            held->log_id = log_id;
             held->bytes = bytes;
             memcpy(held->pcm,pcm,(size_t)bytes);
             free(mdspeech_held_wuw);
@@ -324,6 +402,7 @@ static int mdspeech_hold_wuw(unsigned flags,const void *pcm,int bytes,unsigned o
         }
     }
     pthread_mutex_unlock(&mdspeech_lock);
+    if (log_late) official_log_pcm(log_id,pcm,bytes);
     return handled;
 }
 
@@ -395,8 +474,10 @@ static int mdspeech_winner(void *context, unsigned event, float angle) {
         mdspeech_deadline = 0;
         mdspeech_script[0] = 0;
         pthread_mutex_unlock(&mdspeech_lock);
-        if (dispatched) free(held);
-        else mdspeech_replay_wuw(held);
+        if (dispatched) {
+            if (held) official_log_pcm(held->log_id,held->pcm,held->bytes);
+            free(held);
+        } else mdspeech_replay_wuw(held);
         (void)pthread_setcancelstate(cancel_state, NULL);
         errno = saved;
         if (dispatched) return 0;
@@ -485,6 +566,21 @@ static void forward_wake_guarded(void *context,unsigned event,float angle) {
             __atomic_store_n(&stream_allowed,0,__ATOMIC_RELEASE);
         errno=saved; return;
     }
+    /* OEM event 0x101 is a suspect callback and can end without a wake.
+     * Only the confirmed event 1 admits stock audio and retires the epoch. */
+    if(keyword && event!=1) {
+        int lease=lx06_session_lock_idle(LOCK_SH);
+        if(lease>=0) {
+            if(!__atomic_load_n(&official_pending,__ATOMIC_ACQUIRE)) {
+                syslog(LOG_WARNING,"lx06-native: suspect callback event=%u",event);
+                errno=saved;
+                submit_official_wake(callback,context,event,angle);
+            }
+            close(lease);
+        }
+        errno=saved;
+        return;
+    }
     if(keyword && (__atomic_load_n(&official_pending,__ATOMIC_ACQUIRE) || !stock_lease_take())) {
         if(event==1) {
             pthread_mutex_lock(&deferred_lock);
@@ -552,6 +648,10 @@ struct native_request {
     uint64_t first_sample, end_sample, deadline_ms;
     int legacy;
 };
+
+/* Accessed under callback_registration_lock, including each retry poll. */
+static struct native_request admission_retry;
+static unsigned admission_retry_count;
 
 static int take_decimal(const char **pos,char terminator,uint64_t *value) {
     const char *p=*pos;
@@ -689,6 +789,13 @@ static void native_poll_registered(void) {
     if(asr_active && !asr_active()) __atomic_store_n(&stream_source,0,__ATOMIC_RELEASE);
     struct native_request request;
     enum native_request_kind local_request=take_local_request(&request);
+    unsigned retries=0;
+    if (local_request==NATIVE_NONE && admission_retry_count) {
+        local_request=NATIVE_ATTESTED;
+        request=admission_retry;
+        retries=admission_retry_count;
+    }
+    admission_retry_count=0;
     wake_callback fn=__atomic_load_n(&callback,__ATOMIC_ACQUIRE);
     wuw_callback wuw=__atomic_load_n(&upload_wuw,__ATOMIC_ACQUIRE);
     if(!fn || __atomic_load_n(&callback_ambiguous,__ATOMIC_ACQUIRE)) {
@@ -734,11 +841,47 @@ static void native_poll_registered(void) {
         submit_official_wake(fn,callback_context,1,angle);
         /* The verified stock callback reads flags/PCM/bytes only. The opaque
          * producer-owned extra pointer must not outlive the original callback. */
+        uint32_t log_id = official_log_current();
         wuw(flags,wake_pcm,bytes,offset,NULL);
+        official_log_pcm(log_id,wake_pcm,bytes);
+        __atomic_store_n(&deferred_wuw_only,0,__ATOMIC_RELEASE);
         __atomic_store_n(&official_pending,0,__ATOMIC_RELEASE);
         __atomic_store_n(&stream_allowed,1,__ATOMIC_RELEASE);
         syslog(LOG_WARNING,"lx06-native: official handoff complete wuw_bytes=%d",bytes);
         stock_lease_release();
+        return;
+    }
+    if(__atomic_load_n(&deferred_wuw_only,__ATOMIC_ACQUIRE)) {
+        if(!wuw || !official_enabled()) {
+            if(pthread_mutex_trylock(&deferred_lock)==0) {
+                deferred_bytes=0;
+                deferred_log_id=0;
+                __atomic_store_n(&deferred_wuw_only,0,__ATOMIC_RELEASE);
+                pthread_mutex_unlock(&deferred_lock);
+            }
+            return;
+        }
+        if(stock_lease_take()) {
+            if(pthread_mutex_trylock(&deferred_lock)!=0) { stock_lease_release(); return; }
+            int bytes=deferred_bytes;
+            unsigned flags=deferred_flags, offset=deferred_offset;
+            uint32_t log_id=deferred_log_id;
+            if(bytes>0 && bytes<=(int)sizeof(wake_pcm)) memcpy(wake_pcm,deferred_pcm,(size_t)bytes);
+            else bytes=0;
+            deferred_bytes=0;
+            deferred_log_id=0;
+            __atomic_store_n(&deferred_wuw_only,0,__ATOMIC_RELEASE);
+            pthread_mutex_unlock(&deferred_lock);
+            if(bytes>0) {
+                stock_epoch_advance();
+                __atomic_store_n(&stream_source,1,__ATOMIC_RELEASE);
+                wuw(flags,wake_pcm,bytes,offset,NULL);
+                official_log_pcm(log_id,wake_pcm,bytes);
+                __atomic_store_n(&stream_allowed,1,__ATOMIC_RELEASE);
+                syslog(LOG_WARNING,"lx06-native: replayed deferred wuw bytes=%d",bytes);
+            }
+            stock_lease_release();
+        }
         return;
     }
     if(local_request==NATIVE_NONE) return;
@@ -753,8 +896,20 @@ static void native_poll_registered(void) {
      * session-run lock before the first stock callback. */
     int lease=local_request==NATIVE_ATTESTED ? lx06_idle_epoch_take(request.epoch) : lx06_session_take_idle();
     if(lease<0) {
-        local_request_result("idle-admission");
-        syslog(LOG_WARNING,"lx06-native: local request missed idle admission");
+        int error=errno;
+        if (local_request==NATIVE_ATTESTED && error==EWOULDBLOCK && retries<2) {
+            uint64_t now=lx06_idle_epoch_now_ms();
+            if (now && now<request.deadline_ms) {
+                /* Status and capture observers briefly share the idle lock.
+                 * Retry on a later audio poll. A different owner or epoch
+                 * still invalidates the original attested window. */
+                admission_retry=request;
+                admission_retry_count=retries+1;
+                return;
+            }
+        }
+        local_request_result(error==ESTALE ? "idle-epoch-stale" : "idle-admission");
+        syslog(LOG_WARNING,"lx06-native: local request missed idle admission (%d)",error);
         return;
     }
     const char *reason="unavailable-window";

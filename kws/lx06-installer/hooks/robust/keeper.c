@@ -43,6 +43,7 @@
 #define UID_BASE LK_UID_BASE
 #define JOB_FILE_CAP 262144
 #define NCLIENT 16
+#define LK_EXEC_HANDSHAKE_MS 1000
 #define VM_DEFAULT (64UL * 1024 * 1024)
 #define VM_WIDE (256UL * 1024 * 1024)
 struct procinfo { pid_t pid; uid_t uid; pid_t ppid; uint64_t ticks, rss; char state; };
@@ -62,6 +63,13 @@ static int statefd=-1, runfd=-1, userfd=-1, logdirfd=-1, uploadfd=-1;
 static int listenfd=-1, lockfd=-1, safe_mode, active_state, disk_safe=-1, disk_active=-1;
 static int persist_broken;
 static uint64_t budget, reserve_kb;
+/* 166 实测口径（放宽版）：剩余 MemAvailable ≤10 MiB 才算系统紧张（进安全模式
+ * 并停新活），10～13 MiB 之间只记压力不停活；预算充足时程序可充分用内存。 */
+#define LK_TIGHT_KB (10u*1024u)
+#define LK_PRESSURE_KB (13u*1024u)
+/* RSS 跨进程含共享页，音乐搜索峰值必然超出绝对预算；预算臂加预算的 1/8 余量，
+ * 只在计数 RSS 真正离谱时锁存；压力臂仍由 LK_PRESSURE_KB 兜底。 */
+#define LK_RSS_MARGIN_DIV 8u
 static char reason[160], boot_id[80];
 static volatile sig_atomic_t quitting;
 /* ---- glibc 统一 syscall trampoline 拦截（白名单）----
@@ -222,9 +230,19 @@ static int raw_gid_exists(gid_t gid) {
     }
     return 1;
 }
-/* 生命周期内固定总预算，不按应用分别取 1/4，不随 available 下降重算。 */
+static int keeper_lx06_memory_class(uint64_t total) {
+    return total >= 96*1024 && total <= 160*1024;
+}
+
+static uint64_t keeper_budget_cap(uint64_t total) {
+    return total/4 + (keeper_lx06_memory_class(total) ? 14336 : 0);
+}
+
+/* RSS is charged across processes, including shared pages. Keep the LX06
+ * ceiling stable while the separate system-available guard protects RAM. */
 uint64_t lk_budget_kb(uint64_t total, uint64_t available) {
-    uint64_t reserve=total/8, target=total/4, room;
+    uint64_t reserve=total/8, target=keeper_budget_cap(total), room;
+    if (keeper_lx06_memory_class(total) && available>=20480) return target;
     if (reserve<16384) reserve=16384;
     room=available>reserve ? available-reserve : 0;
     return room<target ? room : target;
@@ -813,8 +831,14 @@ static void child_exec(struct lk_request *q,struct job *j,int home,int output,in
     lk_dbg_step=1;
     if (prctl(PR_SET_PDEATHSIG,SIGKILL,0,0,0)||getppid()!=keeper) child_fail(errfd);
 #if defined(LK_TESTING) && defined(LK_TEST_SLOW_BEFORE_EXEC)
-    /* 有界 0.8s 注入，检查启动超时也能杀还没降 UID 的精确 launcher。 */
-    usleep(800000);
+    /* A genuine startup stall must still cancel the exact launcher. */
+    usleep(1800000);
+#endif
+#if defined(LK_TESTING) && defined(LK_TEST_EXEC_SCHEDULING_DELAY)
+    usleep(420000);
+#endif
+#if defined(LK_TESTING) && defined(LK_TEST_SLOW_START_ACK)
+    usleep(80000);
 #endif
 #if defined(LK_TESTING) && defined(LK_TEST_KILL_BEFORE_EXEC)
     /* 仅测试注入：验证 CLOEXEC 管道 EOF 不会把设置前死亡误报成功。 */
@@ -853,7 +877,10 @@ static void child_exec(struct lk_request *q,struct job *j,int home,int output,in
     lk_dbg_step=19; if (prctl(PR_SET_NO_NEW_PRIVS,1,0,0,0)) child_fail(errfd);
     lk_dbg_step=20; if (prctl(PR_GET_NO_NEW_PRIVS,0,0,0,0)!=1) { errno=EPERM; child_fail(errfd); }
     lk_dbg_step=21; if (hard_limit(RLIMIT_NPROC,16)) child_fail(errfd);
-    lk_dbg_step=22; if (hard_limit(RLIMIT_NOFILE,32)) child_fail(errfd);
+    /* The music broker shares one connection pool across several providers.
+       Keep all other jobs at the existing default. */
+    rlim_t fd_limit = (q->flags & LK_ROOT) && !strcmp(j->name,"online_music_mcp.sh") ? 64 : 32;
+    lk_dbg_step=22; if (hard_limit(RLIMIT_NOFILE,fd_limit)) child_fail(errfd);
     lk_dbg_step=23; if (hard_limit(RLIMIT_CORE,0)) child_fail(errfd);
     lk_dbg_step=24; if (hard_limit(RLIMIT_FSIZE,JOB_FILE_CAP)) child_fail(errfd);
     /* 写满 JOB_FILE_CAP 时默认 SIGXFSZ 会杀掉脚本（不轮转日志的长跑脚本会
@@ -951,7 +978,7 @@ static int begin_start(struct lk_request *q,int c) {
     pid_t keeper=getpid();
     if (safe_mode||persist_broken||quitting||!lx06_scripts_allowed()) return EPERM;
     if (meminfo(&total,&available)) { latch_safe("meminfo-unreadable"); return EIO; }
-    if (!budget||available<reserve_kb) { latch_safe("low-available-memory"); return ENOMEM; }
+    if (!budget||available<LK_TIGHT_KB) { latch_safe("low-available-memory"); return ENOMEM; }
     unsigned active=0;
     for(i=0;i<LK_MAX_SLOTS;i++)if(jobs[i].used)active++;
     if(active>=LK_MAX_JOBS)return EUSERS;
@@ -989,19 +1016,31 @@ static int begin_start(struct lk_request *q,int c) {
         snprintf(leaf,sizeof(leaf),"%s.log",j->name);
         j->logfd=openat(logdirfd,leaf,O_RDWR|O_CREAT|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK,0600);
         if (j->logfd<0||lk_fstat(j->logfd,&st)||!S_ISREG(st.st_mode)||st.st_uid!=0||
-            st.st_nlink!=1||(st.st_mode&0022)||ftruncate(j->logfd,0)) goto fail;
+            st.st_nlink!=1||(st.st_mode&0022)||
+            (strcmp(j->name,"online_music_mcp.sh") && ftruncate(j->logfd,0))) goto fail;
+        /* Playback and learned-track events also arrive from Xiaozhi and the
+           refill service. Keep them across official jobs; bounded logging
+           still rotates the same file. */
     }
     if (pipe2(output,O_CLOEXEC)||pipe2(ex,O_CLOEXEC|O_NONBLOCK)||fcntl(output[0],F_SETFL,O_NONBLOCK)) goto fail;
     /* fork 前落盘 ACTIVE；掉电/被 kill 后不自动重跑。 */
     active_state=1; if (persist_state()) goto fail;
-    j->used=1; j->client=c; j->exec_until=lk_now_ms()+250;
+#if defined(LK_TESTING) && defined(LK_TEST_SLOW_START_ACK)
+    usleep(370000);
+#endif
+    j->used=1; j->client=c; j->exec_until=lk_now_ms()+LK_EXEC_HANDSHAKE_MS;
     j->until=q->timeout_sec?lk_now_ms()+(int64_t)q->timeout_sec*1000:0;
     j->pid=fork();
     if (j->pid<0) { j->used=0; goto fail; }
     if (!j->pid) child_exec(q,j,home,output[1],ex[1],keeper);
     close(home); close(output[1]); close(ex[1]); j->pipefd=output[0]; j->execfd=ex[0];
     if (read_proc(j->pid,&p)!=1) { latch_safe("child-identity-unreadable"); return EIO; }
-    j->ticks=p.ticks; clients[c].pending=1; return 0;
+    j->ticks=p.ticks;
+    /* Persistence precedes the exec window. Keep an accepted request
+     * connected through the handshake even when the flash write was slow. */
+    clients[c].pending=1;
+    clients[c].until=j->exec_until+100;
+    return 0;
 fail:
     e=errno?errno:EIO;
     if (home>=0) close(home);
@@ -1276,11 +1315,17 @@ static int validate(struct lk_request *q) {
     return q->argv[0][0]!='/'||!q->argv[0][1]?EINVAL:0;
 }
 static void request(int c) {
-    struct lk_request q;
+    struct lk_request q={0};
     ssize_t n=recv(clients[c].fd,&q,sizeof(q),MSG_TRUNC|MSG_DONTWAIT);
     int e,i,found=0; unsigned count;
     if (n<0&&(errno==EAGAIN||errno==EINTR)) return;
-    if (n!=(ssize_t)sizeof(q)) { answer(c,EPROTO,NULL); return; }
+    /* Keep accepting the full request from older installed clients. A short
+     * packet must contain every byte through the last argument's terminator. */
+    if (n!=(ssize_t)sizeof(q) &&
+        (n<(ssize_t)offsetof(struct lk_request,argv) || n>(ssize_t)sizeof(q) ||
+         n!=(ssize_t)lk_request_size(&q))) {
+        answer(c,EPROTO,NULL); return;
+    }
     e=validate(&q); if (e) { answer(c,e,NULL); return; }
     switch (q.action) {
     case LK_START:
@@ -1319,7 +1364,7 @@ static void request(int c) {
         for (i=0;i<LK_MAX_SLOTS;++i) if (jobs[i].used) { e=EBUSY; break; }
         if (!e) {
             uint64_t t,a;
-            if (meminfo(&t,&a)||a<reserve_kb||!budget) { e=ENOMEM; break; }
+            if (meminfo(&t,&a)||a<LK_TIGHT_KB||!budget) { e=ENOMEM; break; }
             safe_mode=0; active_state=0; reason[0]=0;
             if (persist_state()) { latch_safe("recover-write-failed"); e=EIO; }
         }
@@ -1359,7 +1404,12 @@ static void drain(struct job *j) {
 static void exec_progress(struct job *j,int64_t now) {
     int err=0,round; ssize_t n=-1;
     if (j->execfd<0) return;
-    for (round=0;round<3;++round) {
+    /* A disconnected owner can no longer use the result. Stop an
+     * unacknowledged launcher, including with pre-update clients. */
+    struct pollfd peer={j->client<0?-1:clients[j->client].fd,POLLIN,0};
+    if (peer.fd<0 || (poll(&peer,1,0)>0 && (peer.revents&(POLLHUP|POLLERR|POLLNVAL))))
+        err=ECANCELED;
+    for (round=0;!err&&round<3;++round) {
         n=read(j->execfd,&err,sizeof(err));
         if (n<0&&(errno==EAGAIN||errno==EINTR)&&now<j->exec_until) return;
         if (n<0) { err=now>=j->exec_until?ETIMEDOUT:errno; break; }
@@ -1389,7 +1439,18 @@ static void exec_progress(struct job *j,int64_t now) {
             err=EIO; latch_safe("start-metadata-write-failed");
         }
     }
-    if (err) { stop_job(j,now); if (err==ETIMEDOUT) latch_safe("exec-handshake-timeout"); }
+    if (err) {
+        stop_job(j,now);
+        if (err==ETIMEDOUT) {
+            char detail[160];
+            uint64_t total=0,available=0;
+            (void)meminfo(&total,&available);
+            snprintf(detail,sizeof(detail),
+                     "exec-handshake-timeout job=%s phase=%s available_kib=%llu",
+                     j->name,j->exec_ready?"exec":"setup",(unsigned long long)available);
+            latch_safe(detail);
+        }
+    }
     if (j->client>=0&&clients[j->client].fd>=0) answer(j->client,err,err?NULL:j);
     j->client=-1;
 }
@@ -1405,6 +1466,36 @@ static int exit_benign(int status) {
     }
     return 0;
 }
+static void exit_program(pid_t pid,char name[16]) {
+    char path[64];
+    snprintf(path,sizeof(path),"/proc/%ld/comm",(long)pid);
+    int fd=open(path,O_RDONLY|O_CLOEXEC|O_NOFOLLOW|O_NONBLOCK);
+    if (fd<0) return;
+    ssize_t length=read(fd,name,15);
+    close(fd);
+    if (length<=0) { strcpy(name,"unknown"); return; }
+    name[length]=0;
+    name[strcspn(name,"\n")]=0;
+    if (!name[0] || strspn(name,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-")!=strlen(name))
+        strcpy(name,"unknown");
+}
+
+static int descendant_exit_benign(int status,const char *program) {
+    if (exit_benign(status)) return 1;
+    if (!WIFEXITED(status) || (strcmp(program,"sh") && strcmp(program,"ash"))) return 0;
+    /* A shell waiting on a cancelled child reports 128 plus the signal. */
+    int code=WEXITSTATUS(status);
+    return code==128+SIGTERM || code==128+SIGKILL;
+}
+
+static void latch_exit(const struct job *job,pid_t pid,int status,int descendant,const char *program) {
+    char detail[160];
+    snprintf(detail,sizeof(detail),"%s-abnormal-exit: all extensions quarantined (%.45s %.15s pid=%ld %s=%d)",
+             descendant?"descendant":"job",job->name,program,(long)pid,
+             WIFEXITED(status)?"exit":"signal",WIFEXITED(status)?WEXITSTATUS(status):WTERMSIG(status));
+    latch_safe(detail);
+}
+
 static void tick_jobs(int64_t now) {
     /* Disabling user code is an administrative stop, never a safe-mode fault. */
     static int64_t next_policy_check;
@@ -1425,12 +1516,15 @@ static void tick_jobs(int64_t now) {
             break;
         }
         if (!si.si_pid) break;
+        char program[16]="unknown";
+        if (si.si_status && (si.si_code==CLD_EXITED || (si.si_status!=SIGTERM && si.si_status!=SIGKILL)))
+            exit_program(si.si_pid,program);
         pid=waitpid(si.si_pid,&status,WNOHANG);
         if (pid<=0) break;
         for (i=0;i<LK_MAX_SLOTS;++i) if (jobs[i].used&&!jobs[i].reaped&&jobs[i].pid==pid) {
             struct job *j=&jobs[i]; j->reaped=1; j->status=status;
             if (!j->stopping&&!exit_benign(status))
-                latch_safe("job-abnormal-exit: all extensions quarantined");
+                latch_exit(j,pid,status,0,program);
             /* rc=0 的 daemonizing leader 不是 STOP：后台进程仍按 UID 监管。 */
             break;
         }
@@ -1438,12 +1532,12 @@ static void tick_jobs(int64_t now) {
             int xi=ext_find(si.si_pid);
             if (si.si_uid>=UID_BASE&&si.si_uid<UID_BASE+LK_MAX_SLOTS) {
                 struct job *j=&jobs[si.si_uid-UID_BASE];
-                if (!j->stopping&&!exit_benign(status))
-                    latch_safe("descendant-abnormal-exit: all extensions quarantined");
+                if (!j->stopping&&!descendant_exit_benign(status,program))
+                    latch_exit(j,pid,status,1,program);
             } else if (xi>=0&&ext[xi].slot>=0&&jobs[ext[xi].slot].used) {
                 struct job *j=&jobs[ext[xi].slot];
-                if (!j->stopping&&!exit_benign(status))
-                    latch_safe("descendant-abnormal-exit: all extensions quarantined");
+                if (!j->stopping&&!descendant_exit_benign(status,program))
+                    latch_exit(j,pid,status,1,program);
                 ext[xi]=ext[ext_n-1]; --ext_n; /* 离表，完成判定立即可见 */
             }
         }
@@ -1510,7 +1604,27 @@ static void watch_memory(void) {
         latch_safe("unknown-reserved-uid-process"); break;
     }
     if (meminfo(&t,&a)) latch_safe("meminfo-unreadable");
-    else if (rss>budget||(count&&a<reserve_kb)) latch_safe("extension-rss-or-memory-pressure");
+    else {
+        char line[96];
+        int n=snprintf(line,sizeof(line),"%llu %llu %llu %llu\n",(unsigned long long)rss,
+                       (unsigned long long)budget,(unsigned long long)a,
+                       (unsigned long long)LK_PRESSURE_KB);
+        int fd=openat(runfd,"pressure.new",O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW|O_CLOEXEC,0600);
+        if (fd>=0) {
+            int ok=n>0&&(size_t)n<sizeof(line)&&!write_all(fd,line,(size_t)n);
+            if (!close(fd)&&ok) (void)renameat(runfd,"pressure.new",runfd,"pressure");
+        }
+        if (rss>budget+budget/LK_RSS_MARGIN_DIV||(count&&a<LK_PRESSURE_KB)) {
+            if (!safe_mode) {
+                int out=openat(runfd,"last-pressure",O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW|O_CLOEXEC,0600);
+                if (out>=0) {
+                    if (n>0&&(size_t)n<sizeof(line)) (void)write_all(out,line,(size_t)n);
+                    close(out);
+                }
+            }
+            latch_safe("extension-rss-or-memory-pressure");
+        }
+    }
     if (safe_mode&&count) (void)scan(SIGKILL,0,NULL,NULL);
     if (safe_mode) for (i=0;i<ext_n;++i) {
         struct procinfo p;
@@ -1520,6 +1634,30 @@ static void watch_memory(void) {
         for (i=0;i<LK_MAX_SLOTS&&!jobs[i].used;++i) {}
         if (i==LK_MAX_SLOTS) { active_state=0; if (persist_state()) latch_safe("active-clear-write-failed"); }
     }
+}
+/* A daemon-only restart does not change this boot's allocation. Retain
+ * the previously admitted ceiling, within the budget for this RAM class. */
+static uint64_t keeper_boot_budget(uint64_t total,uint64_t available,uint64_t initial) {
+    char line[96]={0}, saved_boot[37];
+    unsigned long long saved=0;
+    int fd=openat(runfd,"boot-budget",O_RDONLY|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK);
+    if (fd>=0) {
+        struct stat s;
+        ssize_t n=lk_fstat(fd,&s)||!S_ISREG(s.st_mode)||s.st_uid!=0||(s.st_mode&0077) ?
+            -1 : read(fd,line,sizeof(line)-1);
+        close(fd);
+        if (n>0&&available>=LK_PRESSURE_KB+8192&&valid_boot(boot_id)&&
+            sscanf(line,"%36s %llu",saved_boot,&saved)==2&&strlen(saved_boot)==36&&!strncmp(saved_boot,boot_id,36)&&
+            saved>initial&&saved<=keeper_budget_cap(total)) initial=(uint64_t)saved;
+    }
+    if (!valid_boot(boot_id)) return initial;
+    int n=snprintf(line,sizeof(line),"%.*s %llu\n",36,boot_id,(unsigned long long)initial);
+    fd=openat(runfd,"boot-budget.new",O_WRONLY|O_CREAT|O_TRUNC|O_NOFOLLOW|O_CLOEXEC,0600);
+    if (fd>=0) {
+        int ok=n>0&&(size_t)n<sizeof(line)&&!write_all(fd,line,(size_t)n);
+        if (!close(fd)&&ok) (void)renameat(runfd,"boot-budget.new",runfd,"boot-budget");
+    }
+    return initial;
 }
 static void on_signal(int sig) { (void)sig; quitting=1; }
 static int daemon_main(void) {
@@ -1557,9 +1695,8 @@ static int daemon_main(void) {
       }
     }
     load_state(); load_slots();
-    if (meminfo(&t,&a)) { budget=0; reserve_kb=16384; latch_safe("startup-meminfo-unreadable"); }
-    else { budget=lk_budget_kb(t,a); reserve_kb=t/16;
-        if (reserve_kb<8192) reserve_kb=8192;
+    if (meminfo(&t,&a)) { budget=0; latch_safe("startup-meminfo-unreadable"); }
+    else { budget=0; reserve_kb=t/16; if (reserve_kb<8192) reserve_kb=8192; budget=keeper_boot_budget(t,a,lk_budget_kb(t,a));
         if (!budget) latch_safe("startup-insufficient-memory");
     }
     /* 收养双 fork 后代便于回收僵尸；主隔离仍按 reserved UID，不按进程组。 */
@@ -1699,7 +1836,7 @@ int main(int argc,char **argv) {
         fprintf(stderr,"usage: lx06-keeper daemon|status|recover|stop [NAME]|forget NAME|start NAME [--auto] [--wide-vm] [--root] [--timeout SEC] [--log-off] -- /absolute/CMD [args]\n"); return 2;
     }
     if (validate(&q)) { fprintf(stderr,"keeper: invalid request\n"); return 2; }
-    if (lk_call(&q,&r,500)) { perror("keeper"); return 1; }
+    if (lk_call(&q,&r,q.action==LK_START?LK_START_RPC_MS:500)) { perror("keeper"); return 1; }
     print_json(&r); return 0;
 }
 #endif
