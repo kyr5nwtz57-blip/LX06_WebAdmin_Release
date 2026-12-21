@@ -5,9 +5,21 @@
 #include "../../../lx06-installer/runtime/common/music-feedback.h"
 #include <sys/types.h>
 
+/* The rc105 snapshot's music-feedback.h lacks the LX06_MUSIC_REPLY_LOCAL
+ * enumerator this client already returns/compares, so the tree does not
+ * compile as copied. Append it locally (value after LX06_MUSIC_REPLY_FAILED);
+ * drop this shim once the header gains the enumerator. */
+#define LX06_MUSIC_REPLY_LOCAL ((lx06_music_reply_status)4)
+
 #define XZ_HOME_VALUE_CAP 1024
 #define XZ_HOME_BATCH_MAX 12
-#define XZ_MCP_MAX_PROVIDERS 8
+/* XZ_MCP_SCRIPTS rows scanned and script tool entries registered (one entry
+ * per declared tool, so a multi-tool script uses several). The providers
+ * array holds one extra entry for the home provider's volume tool. Each
+ * entry is 2680 bytes of fixed buffers, so 17 entries cost ~45 KiB in the
+ * stack-allocated xz_home_mcp; keep this cap small on purpose. */
+#define XZ_MCP_MAX_PROVIDERS 16
+#define XZ_MCP_MAX_TOOLS_PER_SCRIPT 8
 #define XZ_MCP_ONLY_MUSIC_RESULT 2
 #define XZ_MCP_WAITING_FOR_USER 3
 

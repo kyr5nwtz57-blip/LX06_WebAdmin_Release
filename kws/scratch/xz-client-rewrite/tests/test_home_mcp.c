@@ -35,6 +35,24 @@ static void await_reply(xz_home_mcp *state, xz_ws *ws, uint64_t now) {
     assert(!state->pid);
 }
 
+static void await_provider_reply(xz_home_mcp *state, xz_ws *ws, uint64_t now) {
+    for (unsigned tick = 0; tick < 200 && !response[0]; ++tick) {
+        struct timespec pause = {0, 10000000};
+        nanosleep(&pause, NULL);
+        assert(!xz_home_mcp_poll(state, ws, "test-turn", now + tick * 10));
+    }
+    assert(response[0]);
+}
+
+static unsigned occurrences(const char *text, const char *needle) {
+    unsigned count = 0;
+    while ((text = strstr(text, needle)) != NULL) {
+        ++count;
+        text += strlen(needle);
+    }
+    return count;
+}
+
 #define RPC(id, method) "{\"jsonrpc\":\"2.0\",\"id\":" id ",\"method\":\"" method "\""
 #define MCP_META "\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\"," \
     "\"io.modelcontextprotocol/clientCapabilities\":{}}"
@@ -435,6 +453,97 @@ int main(void) {
     assert(strstr(response, "\"id\":\"modern-worker\"") && strstr(response, "\"resultType\":\"complete\""));
     xz_home_mcp_close(&mixed);
     assert(!unlink("full-catalogue-mi.sh") && !unlink("full-catalogue-mi.sh.json"));
+    /* One script may declare several generic tools, each with the
+     * description line immediately after it; a single-tool script may keep
+     * its description elsewhere in the head. Duplicate, reserved and
+     * invalid tool lines are skipped, not fatal to the other tools. */
+    f = fopen("learn.sh", "w");
+    assert(f);
+    fputs("#!/bin/sh\n"
+          "# LX06-MCP-TOOL: self.learn.next\n"
+          "# LX06-MCP-DESCRIPTION: 出下一题\n"
+          "# LX06-MCP-TOOL: self.learn.judge\n"
+          "# LX06-MCP-DESCRIPTION: 判答孩子跟读\n"
+          "# LX06-MCP-TOOL: self.learn.progress\n"
+          "# LX06-MCP-DESCRIPTION: 看学习进度\n"
+          "# LX06-MCP-TOOL: self.learn.next\n"
+          "# LX06-MCP-DESCRIPTION: 重复声明不应覆盖\n"
+          "# LX06-MCP-TOOL: self.smart_home.control\n"
+          "# LX06-MCP-TOOL: Bad.Name\n"
+          "# LX06-MCP-TOOL: self.learn.bad-name\n"
+          "[ \"$1\" = --mcp-tool ] || exit 2\n"
+          "printf '{\"code\":0,\"message\":\"%s:%s\"}\\n' \"$2\" \"$3\"\n", f);
+    assert(!fclose(f));
+    f = fopen("product.sh", "w");
+    assert(f);
+    fputs("#!/bin/sh\n"
+          "# LX06-MCP-TOOL: self.product.search\n"
+          "# LX06-RUN: root\n"
+          "# LX06-MCP-DESCRIPTION: 查产品表\n"
+          "[ \"$1\" = --mcp-tool ] || exit 2\n"
+          "printf '{\"code\":0,\"message\":\"%s:%s\"}\\n' \"$2\" \"$3\"\n", f);
+    assert(!fclose(f));
+    xz_home_mcp multi = {0};
+    xz_local_mcp_configure(&multi,
+        "[{\"fields\":{\"script\":\"learn.sh\"}},"
+        "{\"fields\":{\"script\":\"product.sh\"}},"
+        "{\"fields\":{\"script\":\"learn.sh\"}}]");
+    assert(multi.provider_count == 4 && xz_local_mcp_enabled(&multi));
+    call(&multi, &ws, "test-turn", RPC("300", "tools/list") "}", 200000, 0);
+    assert(strstr(response, "\"name\":\"self.learn.next\"") &&
+           strstr(response, "\"name\":\"self.learn.judge\"") &&
+           strstr(response, "\"name\":\"self.learn.progress\"") &&
+           strstr(response, "\"name\":\"self.product.search\""));
+    assert(occurrences(response, "\"name\":\"self.learn.next\"") == 1);
+    assert(strstr(response, "出下一题") && strstr(response, "判答孩子跟读") &&
+           strstr(response, "看学习进度") && strstr(response, "查产品表"));
+    assert(!strstr(response, "重复声明") && !strstr(response, "Bad.Name") &&
+           !strstr(response, "bad-name") && !strstr(response, "self.smart_home.control"));
+    assert(strstr(response, "\"required\":[\"query\"]"));
+    const char *const multi_tools[] = {"self.learn.next", "self.learn.judge",
+                                       "self.learn.progress", "self.product.search"};
+    for (size_t i = 0; i < sizeof(multi_tools) / sizeof(multi_tools[0]); ++i) {
+        char request[512], expected[96];
+        snprintf(request, sizeof(request),
+                 RPC("301", "tools/call") ",\"params\":{\"name\":\"%s\","
+                 "\"arguments\":{\"query\":\"问题%zu\"}}}", multi_tools[i], i);
+        call(&multi, &ws, "test-turn", request, 200100 + i * 1000, 0);
+        await_provider_reply(&multi, &ws, 200100 + i * 1000);
+        snprintf(expected, sizeof(expected), "%s:问题%zu", multi_tools[i], i);
+        assert(strstr(response, expected) && strstr(response, "\"isError\":false"));
+    }
+    xz_home_mcp_close(&multi);
+    assert(!unlink("learn.sh") && !unlink("product.sh"));
+
+    /* Caps: at most XZ_MCP_MAX_TOOLS_PER_SCRIPT tools from one script and
+     * XZ_MCP_MAX_PROVIDERS script tools in total; extras are dropped. */
+    const char *const cap_scripts[] = {"many.sh", "other.sh"};
+    const char *const cap_prefixes[] = {"self.many.t", "self.other.t"};
+    for (size_t s = 0; s < sizeof(cap_scripts) / sizeof(cap_scripts[0]); ++s) {
+        f = fopen(cap_scripts[s], "w");
+        assert(f);
+        fputs("#!/bin/sh\n", f);
+        for (unsigned t = 0; t < XZ_MCP_MAX_TOOLS_PER_SCRIPT + 1; ++t)
+            fprintf(f, "# LX06-MCP-TOOL: %s%u\n", cap_prefixes[s], t);
+        fputs("printf '{\"code\":0}\\n'\n", f);
+        assert(!fclose(f));
+    }
+    f = fopen("third.sh", "w");
+    assert(f);
+    fputs("#!/bin/sh\n# LX06-MCP-TOOL: self.third.only\nprintf '{\"code\":0}\\n'\n", f);
+    assert(!fclose(f));
+    xz_home_mcp capped = {0};
+    xz_local_mcp_configure(&capped,
+        "[{\"fields\":{\"script\":\"many.sh\"}},"
+        "{\"fields\":{\"script\":\"other.sh\"}},"
+        "{\"fields\":{\"script\":\"third.sh\"}}]");
+    assert(capped.provider_count == XZ_MCP_MAX_PROVIDERS);
+    call(&capped, &ws, "test-turn", RPC("302", "tools/list") "}", 210000, 0);
+    assert(strstr(response, "self.many.t7") && strstr(response, "self.other.t7"));
+    assert(!strstr(response, "self.many.t8") && !strstr(response, "self.other.t8") &&
+           !strstr(response, "self.third.only"));
+    xz_home_mcp_close(&capped);
+    assert(!unlink("many.sh") && !unlink("other.sh") && !unlink("third.sh"));
     assert(!unlink("mijia_mcp.sh"));
     call(&state, &ws, "test-turn", ACTION("19", "客厅灯", "on"), 101000, 0);
     assert(!state.pid && strstr(response, "-32001"));

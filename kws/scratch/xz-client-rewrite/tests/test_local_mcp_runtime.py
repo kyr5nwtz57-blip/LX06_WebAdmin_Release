@@ -132,6 +132,26 @@ printf '%s\n' "$3" > playlist
                                  '\nprintf \'{"code":0}\\n\'\n', encoding="utf-8")
         if (name != "music.sh" or music_linked) and (name != "mijia.sh" or home_linked):
             rows.append({"id": f"row_{i}", "fields": {"script": name}})
+    # One script declaring several tools (each description binds to the tool
+    # line above it) plus a single-tool script, alongside home/music/status.
+    (root / "learn.sh").write_text(
+        "#!/bin/sh\n"
+        "# LX06-MCP-TOOL: self.learn.next\n"
+        "# LX06-MCP-DESCRIPTION: 出下一题\n"
+        "# LX06-MCP-TOOL: self.learn.judge\n"
+        "# LX06-MCP-DESCRIPTION: 判答孩子跟读\n"
+        "# LX06-MCP-TOOL: self.learn.progress\n"
+        "# LX06-MCP-DESCRIPTION: 看学习进度\n"
+        "test \"$1\" = --mcp-tool || exit 2\n"
+        "printf '{\"code\":0,\"message\":\"%s:%s\"}\\n' \"$2\" \"$3\"\n", encoding="utf-8")
+    (root / "product.sh").write_text(
+        "#!/bin/sh\n"
+        "# LX06-MCP-TOOL: self.product.search\n"
+        "# LX06-MCP-DESCRIPTION: 查产品表\n"
+        "test \"$1\" = --mcp-tool || exit 2\n"
+        "printf '{\"code\":0,\"message\":\"%s:%s\"}\\n' \"$2\" \"$3\"\n", encoding="utf-8")
+    rows.append({"id": "row_learn", "fields": {"script": "learn.sh"}})
+    rows.append({"id": "row_product", "fields": {"script": "product.sh"}})
     player = root / "aplay"
     player.write_text("#!/bin/sh\ncat > reply.raw\n")
     player.chmod(0o700)
@@ -217,12 +237,19 @@ printf '%s\n' "$3" > playlist
                         assert process.wait(5) == 0
                         return
 
-                    tools = {"self.status.check"}
+                    tools = {"self.status.check", "self.learn.next", "self.learn.judge",
+                             "self.learn.progress", "self.product.search"}
                     if home_linked:
                         tools.update(("self.smart_home.control", "self.audio_speaker.set_volume"))
                     if music_linked:
                         tools.add("self.music.playback")
-                    assert {t["name"] for t in rpc(1, "tools/list")["tools"]} == tools
+                    listed = rpc(1, "tools/list")["tools"]
+                    assert {t["name"] for t in listed} == tools
+                    descriptions = {t["name"]: t["description"] for t in listed}
+                    assert descriptions["self.learn.next"] == "出下一题"
+                    assert descriptions["self.learn.judge"] == "判答孩子跟读"
+                    assert descriptions["self.learn.progress"] == "看学习进度"
+                    assert descriptions["self.product.search"] == "查产品表"
                     if home_linked:
                         for n, operation, level in ((80, "set", 35), (81, "adjust", -10), (82, "get", None)):
                             args = {"action": operation}
@@ -249,6 +276,12 @@ printf '%s\n' "$3" > playlist
                             assert (root / "home-started").exists() and (root / "home-finished").exists()
                     assert not rpc(3, "tools/call", name="self.status.check",
                                    arguments={"query": "状态"})["isError"]
+                    for number, name in ((30, "self.learn.next"), (31, "self.learn.judge"),
+                                         (32, "self.learn.progress"), (33, "self.product.search")):
+                        answer = rpc(number, "tools/call", name=name,
+                                     arguments={"query": "问题"})
+                        assert not answer["isError"], answer
+                        assert answer["content"][0]["text"] == f"{name}:问题", answer
                     if control_reply is not None:
                         action, query, code, end_dialog = control_reply
                         reply = rpc(4, "tools/call", name="self.music.playback",

@@ -30,6 +30,9 @@
 #define VOLUME_TOOL "self.audio_speaker.set_volume"
 #define HOME_VOLUME_DECL "\n# LX06-HOME-MCP-VOLUME: 1\n"
 #define HOME_DUPLICATE_MS 5000
+/* Declarations live in the script head. 2048 bytes fits several
+ * LX06-MCP-TOOL lines each with an LX06-MCP-DESCRIPTION line. */
+#define MCP_SCRIPT_HEAD_CAP 2048
 #define MCP_TOOL_LIST_CAP (12u * 1024u)
 #define MCP_REPLY_CAP (MCP_TOOL_LIST_CAP + 1024u)
 #define MCP_PAGE_TOOLS_BYTES 7600u
@@ -293,7 +296,7 @@ static int decode_batch(const xz_json_doc *doc, int array, const xz_home_mcp *st
     return 0;
 }
 
-static int open_script(const char *name, char head[1026]) {
+static int open_script(const char *name, char head[MCP_SCRIPT_HEAD_CAP + 2]) {
     if (!name) return -1;
     size_t n = strlen(name);
     if (n < 4 || n > 80 || name[0] == '.' || strcmp(name + n - 3, ".sh") ||
@@ -305,7 +308,7 @@ static int open_script(const char *name, char head[1026]) {
     if (fd < 0) return -1;
     struct stat st;
     if (!fstat(fd, &st) && S_ISREG(st.st_mode)) {
-        ssize_t rd = pread(fd, head, 1024, 0);
+        ssize_t rd = pread(fd, head, MCP_SCRIPT_HEAD_CAP, 0);
         if (rd > 0 && !memchr(head, '\0', (size_t)rd)) {
             head[rd] = '\0';
             return fd;
@@ -315,7 +318,7 @@ static int open_script(const char *name, char head[1026]) {
     return -1;
 }
 
-static int open_provider(const char *name, char head[1026]) {
+static int open_provider(const char *name, char head[MCP_SCRIPT_HEAD_CAP + 2]) {
     int fd = open_script(name, head);
     if (fd < 0 || strstr(head, "\n# LX06-HOME-MCP: 1\n")) return fd;
     close(fd);
@@ -350,7 +353,7 @@ static void configure_home_provider(xz_home_mcp *state, const char *provider, co
 }
 
 void xz_home_mcp_configure(xz_home_mcp *state, const char *provider) {
-    char head[1026];
+    char head[MCP_SCRIPT_HEAD_CAP + 2];
     int fd = open_provider(provider, head);
     if (fd < 0) return;
     close(fd);
@@ -362,40 +365,98 @@ static char *stock_reply_env(const char *head) {
         ? "LX06_MCP_XIAOAI_REPLY=1" : "LX06_MCP_XIAOAI_REPLY=0";
 }
 
-static int provider_tool(const char *head, char tool[48]) {
-    static const char prefix[] = "\n# LX06-MCP-TOOL: ";
-    if (strstr(head, "\n# LX06-HOME-MCP: 1\n")) {
-        strcpy(tool, HOME_TOOL);
-        return 0;
-    }
-    if (strstr(head, "\n# LX06-MUSIC-MCP: 1\n")) {
-        strcpy(tool, MUSIC_TOOL);
-        return 0;
-    }
-    const char *start = strstr(head, prefix);
-    if (!start) return -1;
-    start += sizeof(prefix) - 1;
-    const char *end = strchr(start, '\n');
-    if (!end || end - start > 46 || *start < 'a' || *start > 'z') return -1;
-    size_t n = (size_t)(end - start);
-    if (strspn(start, "abcdefghijklmnopqrstuvwxyz0123456789_.") != n) return -1;
-    memcpy(tool, start, n);
-    tool[n] = '\0';
+/* A generic script declares each tool on its own head line:
+ *   # LX06-MCP-TOOL: self.learn.next
+ *   # LX06-MCP-DESCRIPTION: <optional, binds to the tool line above it>
+ * Home and music scripts keep their dedicated declarations and take
+ * precedence: generic tool lines in such a script are ignored, as before. */
+typedef struct {
+    char tool[48];
+    char description[161];
+} declared_tool;
+
+static int reserved_tool(const char *tool) {
     return !strcmp(tool, HOME_TOOL) || !strcmp(tool, QUERY_TOOL) ||
-           !strcmp(tool, MUSIC_TOOL) || !strcmp(tool, VOLUME_TOOL) ? -1 : 0;
+           !strcmp(tool, MUSIC_TOOL) || !strcmp(tool, VOLUME_TOOL);
 }
 
-static void provider_description(const char *head, char description[161]) {
-    static const char prefix[] = "\n# LX06-MCP-DESCRIPTION: ";
-    const char *start = strstr(head, prefix);
-    if (!start) return;
-    start += sizeof(prefix) - 1;
-    const char *end = strchr(start, '\n');
-    if (!end || end - start > 160) return;
+static int parse_description(const char *start, const char *end, char description[161]) {
+    if (end - start > 160) return -1;
     for (const unsigned char *p = (const unsigned char *)start; p < (const unsigned char *)end; p++)
-        if (*p < 32 || *p == 127) return;
+        if (*p < 32 || *p == 127) return -1;
     memcpy(description, start, (size_t)(end - start));
     description[end - start] = '\0';
+    return 0;
+}
+
+/* Collect the valid, non-duplicate generic tools declared in the head, in
+ * declaration order, at most XZ_MCP_MAX_TOOLS_PER_SCRIPT. An invalid or
+ * reserved tool line is skipped without rejecting the other tools. */
+static unsigned declared_tools(const char *head, declared_tool out[XZ_MCP_MAX_TOOLS_PER_SCRIPT]) {
+    static const char tool_prefix[] = "\n# LX06-MCP-TOOL: ";
+    static const char description_prefix[] = "# LX06-MCP-DESCRIPTION: ";
+    unsigned count = 0;
+    const char *cursor = head;
+    while (count < XZ_MCP_MAX_TOOLS_PER_SCRIPT &&
+           (cursor = strstr(cursor, tool_prefix)) != NULL) {
+        const char *start = cursor + sizeof(tool_prefix) - 1;
+        const char *end = strchr(start, '\n');
+        if (!end) break; /* Truncated by the head cap: cannot validate. */
+        cursor = end;
+        size_t n = (size_t)(end - start);
+        if (!n || n > 46 || *start < 'a' || *start > 'z' ||
+            strspn(start, "abcdefghijklmnopqrstuvwxyz0123456789_.") != n)
+            continue;
+        char tool[48];
+        memcpy(tool, start, n);
+        tool[n] = '\0';
+        if (reserved_tool(tool)) continue;
+        unsigned duplicate = 0;
+        for (unsigned i = 0; i < count; i++)
+            if (!strcmp(out[i].tool, tool)) duplicate = 1;
+        if (duplicate) continue;
+        strcpy(out[count].tool, tool);
+        out[count].description[0] = '\0';
+        const char *next = end + 1;
+        if (!strncmp(next, description_prefix, sizeof(description_prefix) - 1)) {
+            const char *text = next + sizeof(description_prefix) - 1;
+            const char *line_end = strchr(text, '\n');
+            if (line_end) (void)parse_description(text, line_end, out[count].description);
+        }
+        ++count;
+    }
+    if (count == 1 && !out[0].description[0]) {
+        /* Legacy single-tool scripts may put the one description anywhere
+         * in the head instead of immediately after the tool line. */
+        static const char prefix[] = "\n# LX06-MCP-DESCRIPTION: ";
+        const char *start = strstr(head, prefix);
+        if (start) {
+            start += sizeof(prefix) - 1;
+            const char *end = strchr(start, '\n');
+            if (end) (void)parse_description(start, end, out[0].description);
+        }
+    }
+    return count;
+}
+
+static int home_declared(const char *head) {
+    return strstr(head, "\n# LX06-HOME-MCP: 1\n") != NULL;
+}
+
+static int music_declared(const char *head) {
+    return strstr(head, "\n# LX06-MUSIC-MCP: 1\n") != NULL;
+}
+
+/* First registration of a tool name wins, across scripts as within one.
+ * Script tools stop at XZ_MCP_MAX_PROVIDERS entries; the home volume tool
+ * may still take the one extra array slot in configure_home_provider. */
+static void add_provider(xz_home_mcp *state, const char *script, const char *tool,
+                         const char *description) {
+    if (find_tool(state, tool) || state->provider_count >= XZ_MCP_MAX_PROVIDERS) return;
+    xz_mcp_provider *entry = &state->providers[state->provider_count++];
+    strcpy(entry->script, script);
+    strcpy(entry->tool, tool);
+    strcpy(entry->description, description ? description : "");
 }
 
 void xz_local_mcp_configure(xz_home_mcp *state, const char *rows) {
@@ -409,23 +470,24 @@ void xz_local_mcp_configure(xz_home_mcp *state, const char *rows) {
     if (array < 0 || doc.tokens[array].type != XZ_JSON_ARRAY) return;
     int row = doc.tokens[array].first_child;
     for (unsigned i = 0; row >= 0 && i < XZ_MCP_MAX_PROVIDERS; i++, row = doc.tokens[row].next_sibling) {
-        char script[81], tool[48], head[1026];
+        char script[81], head[MCP_SCRIPT_HEAD_CAP + 2];
         int fields = xz_json_object_get(&doc, row, "fields");
         if (xz_json_get_string(&doc, fields, "script", script, sizeof(script))) continue;
         int fd = open_script(script, head);
         if (fd < 0) continue;
         close(fd);
-        if (provider_tool(head, tool)) continue;
-        if (!strcmp(tool, HOME_TOOL)) {
+        if (home_declared(head)) {
             if (!state->provider) {
                 strcpy(state->selected_home, script);
                 configure_home_provider(state, state->selected_home, head);
             }
-        } else if (!find_tool(state, tool)) {
-            xz_mcp_provider *entry = &state->providers[state->provider_count++];
-            strcpy(entry->script, script);
-            strcpy(entry->tool, tool);
-            provider_description(head, entry->description);
+        } else if (music_declared(head)) {
+            add_provider(state, script, MUSIC_TOOL, "");
+        } else {
+            declared_tool tools[XZ_MCP_MAX_TOOLS_PER_SCRIPT];
+            unsigned count = declared_tools(head, tools);
+            for (unsigned t = 0; t < count; t++)
+                add_provider(state, script, tools[t].tool, tools[t].description);
         }
     }
 }
@@ -649,9 +711,24 @@ static pid_t start_worker(int socket_fd, const int gate[2], int *output,
     return pid;
 }
 
+/* The script may have been replaced since registration; only run it while
+ * it still declares this entry's tool the same way it was registered. */
+static int entry_still_declared(const xz_mcp_provider *entry, const char *head) {
+    if (!strcmp(entry->tool, VOLUME_TOOL))
+        return home_declared(head) && strstr(head, HOME_VOLUME_DECL) != NULL;
+    if (!strcmp(entry->tool, MUSIC_TOOL))
+        return music_declared(head) && !home_declared(head);
+    if (home_declared(head) || music_declared(head)) return 0;
+    declared_tool tools[XZ_MCP_MAX_TOOLS_PER_SCRIPT];
+    unsigned count = declared_tools(head, tools);
+    for (unsigned i = 0; i < count; i++)
+        if (!strcmp(tools[i].tool, entry->tool)) return 1;
+    return 0;
+}
+
 static int start_local(xz_mcp_provider *entry, int socket_fd, const char *action,
                        const char *query, const char *id, uint64_t now) {
-    char head[1026] = "", tool[48], path[32];
+    char head[MCP_SCRIPT_HEAD_CAP + 2] = "", path[32];
     int volume = !strcmp(entry->tool, VOLUME_TOOL);
     int script = open_script(entry->script, head);
     if (script < 0) return -1;
@@ -666,14 +743,13 @@ static int start_local(xz_mcp_provider *entry, int socket_fd, const char *action
         close(script);
         return -1;
     }
-    if (provider_tool(head, tool) ||
-        (volume ? strcmp(tool, HOME_TOOL) || !strstr(head, HOME_VOLUME_DECL) : strcmp(entry->tool, tool))) {
+    if (!entry_still_declared(entry, head)) {
         close(script);
         return -1;
     }
     snprintf(path, sizeof(path), "/proc/self/fd/%d", script);
     char *const argv[] = {"sh", path, volume ? "--home-mcp-volume" : music ? "--music-mcp" : "--mcp-tool",
-                          (char *)(music || volume ? action : tool), (char *)query, NULL};
+                          (char *)(music || volume ? action : entry->tool), (char *)query, NULL};
     char *const env[] = {"PATH=/usr/bin:/bin", "LD_LIBRARY_PATH=/usr/lib",
                          "LX06_MCP_SESSION=1", stock_reply_env(head),
                          final ? "LX06_MCP_MUSIC_FINAL=1" : "LX06_MCP_MUSIC_FINAL=0",
@@ -1142,7 +1218,7 @@ static int home_needs_result(const xz_home_mcp *state, const char *action, const
 
 static int start_request(xz_home_mcp *state, int socket_fd, char *action,
                          char *device, char *value, const char *id, uint64_t now) {
-    char head[1026];
+    char head[MCP_SCRIPT_HEAD_CAP + 2];
     int provider = open_provider(state->provider, head);
     if (provider < 0) return -1;
     if ((state->mixed_home && !strstr(head, "\n# LX06-HOME-MCP-MIXED: 1\n")) ||

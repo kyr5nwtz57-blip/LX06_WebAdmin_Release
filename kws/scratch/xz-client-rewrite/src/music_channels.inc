@@ -2,7 +2,7 @@
 
 static int configured_music_request(const char *provider, const char *text, char query[257],
                                     const char **control) {
-    char head[1026], file[8193], rules[LX06_MUSIC_CHANNEL_BYTES + 1];
+    char head[MCP_SCRIPT_HEAD_CAP + 2], file[8193], rules[LX06_MUSIC_CHANNEL_BYTES + 1];
     int fd = open_script(provider, head);
     if (fd < 0) return 0;
     close(fd);
