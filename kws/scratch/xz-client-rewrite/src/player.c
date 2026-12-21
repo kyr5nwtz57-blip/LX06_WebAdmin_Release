@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,10 +69,17 @@ static int write_pipe_all(xz_player *player, int fd, const unsigned char *data, 
     return 0;
 }
 
+static uint64_t player_now_ms(void) {
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (uint64_t)ts.tv_sec * 1000u + (uint64_t)ts.tv_nsec / 1000000u;
+}
+
 static void *player_worker(void *arg) {
     xz_player *player = (xz_player *)arg;
     int light_started=0;
     int padding_active=0;
+    uint64_t prebuffer_since=0;
     for (;;) {
         unsigned char chunk[PLAYER_CHUNK];
         size_t length = 0;
@@ -79,7 +87,20 @@ static void *player_worker(void *arg) {
         int silence = 0;
 
         pthread_mutex_lock(&player->mutex);
-        while (!player->used && !player->closing && !player->aborting) {
+        for (;;) {
+            size_t prebuffer_bytes = player->prebuffer_ms && player->sample_rate
+                ? (size_t)player->sample_rate * 2u * player->prebuffer_ms / 1000u : 0;
+            int prebuffering = !light_started && prebuffer_bytes && player->used &&
+                player->used < prebuffer_bytes && !player->closing && !player->aborting;
+            if (prebuffering) {
+                uint64_t now_ms = player_now_ms();
+                if (!prebuffer_since) prebuffer_since = now_ms;
+                /* Bounded: a short or slow reply starts anyway after
+                 * 1.5 s instead of waiting for a full buffer forever. */
+                if (now_ms - prebuffer_since >= 1500) prebuffering = 0;
+            }
+            if ((player->used && !prebuffering) || player->closing || player->aborting)
+                break;
             /* A short first write can fit in the pipe even if ALSA immediately
              * exits. Detect that exit without requiring another audio packet
              * or a cloud TTS stop to wake this worker. Only this worker reaps. */
@@ -137,6 +158,8 @@ static void *player_worker(void *arg) {
             length = (size_t)silence * PLAYER_PERIOD_SAMPLES * 2;
             memset(chunk, 0, length);
             padding_active = 1;
+            player->silence_padded_total += length;
+            ++player->underruns;
         } else {
             padding_active = 0;
             length = player->used;

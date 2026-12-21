@@ -21,6 +21,11 @@ typedef struct {
     int thread_started;
     unsigned period_ms;
     unsigned sample_rate;
+    /* Jitter buffer: hold the first write until this much audio is queued
+     * (or a bounded wait expires) so network/TTS gaps do not stutter. */
+    unsigned prebuffer_ms;
+    size_t silence_padded_total;
+    unsigned underruns;
     void (*observe_pcm)(void *, const unsigned char *, size_t, unsigned);
     void *observe_context;
     pthread_t thread;

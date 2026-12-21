@@ -99,6 +99,12 @@ static const char *g_interrupt_list = "";
 static const char *g_open_list = "";
 static int g_phrase_uplink = 0;
 static int g_keyword_mode, g_human_mode, g_waiting, g_interrupt_consumed;
+/* Learn awaiting-answer: after self.learn.next (or a judge retry) the child
+ * may need a long quiet think. Keep the session alive, ping, and re-arm
+ * listen/start periodically so the server idle farewell does not end the
+ * lesson while the child is still about to answer. */
+static int g_learn_awaiting;
+static uint64_t g_learn_await_since, g_learn_rearm_at;
 static uint64_t g_reply_serial=1;
 static int g_discard_reply_tail;
 static int g_skip_completion_sentence;
@@ -175,6 +181,21 @@ static void emit(xz_timeline *timeline, const char *event, const char *format, .
         va_end(args);
     }
     (void)xz_timeline_emit(timeline, event, details);
+}
+
+/* Full server text (stt/tts/llm) in the timeline, JSON-quoted so quotes and
+ * control characters cannot break the one-line trace format. Suppressed or
+ * gate-consumed texts are logged too: this is the only place the exact
+ * wording survives. XZ_TALK_LOG=0 disables the talk log and this with it. */
+static void emit_server_text(xz_timeline *timeline, const char *kind,
+                             const char *state, const char *text) {
+    if (!g_talk || !text || !*text) return;
+    char quoted[1200], details[1400];
+    if (xz_protocol_quote(quoted, sizeof(quoted), text) != 0) return;
+    if (snprintf(details, sizeof(details), "kind=%s state=%s text=%s",
+                 kind, state && *state ? state : "-", quoted) >= (int)sizeof(details))
+        return;
+    (void)xz_timeline_emit(timeline, "SERVER_TEXT", details);
 }
 
 static FILE *open_timeline(void) {
@@ -384,6 +405,7 @@ typedef struct {
     int interrupt_on_speech, greeting_error, pending_guarded;
     unsigned used_frames, speech_ms, quiet_ms, end_ms;
     unsigned guarded_frames;
+    unsigned frames_read;
     size_t used, pending_size;
     int16_t pending[XZ_MIC_SAMPLES];
     xz_first_voice voice;
@@ -485,6 +507,7 @@ static void *startup_worker(void *context) {
         start->pending_size+=(size_t)bytes;
         if (start->pending_size!=sizeof(start->pending)) continue;
         start->pending_size=0;
+        ++start->frames_read;
         if (start->pending_guarded) {
             /* A greeting that cannot be interrupted owns the microphone
              * window through playback drain. Do not give its echo to VAD. */
@@ -775,6 +798,7 @@ static int receive_music_notice(xz_ws *ws, xz_session *session, xz_timeline *tim
             continue;
         }
         if (event.type != XZ_EVENT_TTS) continue;
+        emit_server_text(timeline, "tts", event.state, event.text);
         if (!strcmp(event.state, "start") || !strcmp(event.state, "sentence_start")) {
             receiving = 0;
             if (!home->music_notice_uses_tool || pending_playback_bytes || !event.text_bytes) continue;
@@ -814,6 +838,12 @@ static int start_player(xz_player *player, int *ready, const char *program,
         }
     }
     if (player->thread_started) return 0;
+    /* Server TTS arrives in 60 ms opus frames with network/generation
+     * jitter (gaps of 100-400 ms seen on device). Starting ALSA on the
+     * first frame turns every gap into an audible stutter, so hold a
+     * short jitter buffer before the first write. Greeting playback uses
+     * xz_player_start directly and is not delayed. */
+    player->prebuffer_ms = (unsigned)env_long("XZ_TTS_PREBUFFER_MS", 600, 0, 2000);
     player->observe_pcm = echo ? observe_playback : NULL;
     player->observe_context = echo;
     return xz_player_start(player, program, device, sample_rate);
@@ -1035,6 +1065,7 @@ static int resume_after_reply(xz_ws *ws, xz_session *session, xz_timeline *timel
     /* Realtime stays armed during TTS. Sending listen/start here clears the
      * utterance whose VAD just stopped server playback, before STT can arrive. */
     (void)lx06_dialog_light(LX06_LIGHT_LISTENING);
+    if (g_learn_awaiting) g_learn_rearm_at = monotonic_ms() + (uint64_t)env_long("XZ_LEARN_REARM_MS", 25000, 1000, 120000);
     if (!strcmp(listen_mode, "realtime")) {
         emit(timeline, "LISTEN_CONTINUE", "mode=realtime");
         return 0;
@@ -1061,6 +1092,14 @@ static int handle_server_text(xz_ws *ws, xz_session *session, xz_timeline *timel
         emit(timeline, "SERVER_JSON_ERROR", "bytes=%zu", length);
         return 0;
     }
+    if (event.text[0]) {
+        const char *kind = event.type == XZ_EVENT_TTS ? "tts" :
+                           event.type == XZ_EVENT_STT ? "stt" :
+                           event.type == XZ_EVENT_LLM ? "llm" : "other";
+        emit_server_text(timeline, kind, event.state, event.text);
+    }
+    if (event.type == XZ_EVENT_STT && event.text[0]) g_learn_awaiting = 0;
+    if (event.type == XZ_EVENT_GOODBYE) g_learn_awaiting = 0;
 
     switch (event.type) {
         case XZ_EVENT_TTS:
@@ -1299,6 +1338,15 @@ static int handle_server_text(xz_ws *ws, xz_session *session, xz_timeline *timel
                                              length, monotonic_ms(), goodbye->pending || goodbye->sent_ms);
             if (modern != home->modern_requests) emit(timeline, "LOCAL_MCP_PROTOCOL", "version=2026-07-28");
             if (*home->last_tool) emit(timeline, "LOCAL_MCP_TOOL", "name=%s", home->last_tool);
+            if (!strcmp(home->last_tool, "self.learn.next") ||
+                !strcmp(home->last_tool, "self.learn.judge")) {
+                g_learn_awaiting = 1;
+                g_learn_await_since = monotonic_ms();
+                g_learn_rearm_at = g_learn_await_since + (uint64_t)env_long("XZ_LEARN_REARM_MS", 25000, 1000, 120000);
+                emit(timeline, "LEARN_AWAITING_ANSWER", "tool=%s", home->last_tool);
+            } else if (!strcmp(home->last_tool, "self.learn.progress")) {
+                g_learn_awaiting = 0;
+            }
             if (starts != home->worker_starts)
                 emit(timeline, "HOME_MCP_WORKER_STARTED", "turn=%llu", (unsigned long long)home->action_turn);
             return result;
@@ -1592,8 +1640,8 @@ connection_done:
     if (start) {
         atomic_store(&start->handoff, (result || g_stop_requested) ? -1 : 1);
         pthread_join(capture_thread,NULL);
-        emit(&timeline,"LOCAL_GREETING_CAPTURE","played=%d speech=%d interrupted=%d frames=%u bytes=%zu overflow=%d",
-             start->played,start->spoke,start->interrupted,start->used_frames,start->used,start->overflow);
+        emit(&timeline,"LOCAL_GREETING_CAPTURE","played=%d speech=%d interrupted=%d frames=%u frames_read=%u guarded=%u bytes=%zu overflow=%d",
+             start->played,start->spoke,start->interrupted,start->used_frames,start->frames_read,start->guarded_frames,start->used,start->overflow);
         if (start->guarded_frames)
             emit(&timeline,"LOCAL_GREETING_INPUT_GUARDED","frames=%u",start->guarded_frames);
         if (start->greeting_error) emit(&timeline,"LOCAL_GREETING_PLAYBACK_ERROR","");
@@ -1741,6 +1789,15 @@ connection_done:
     int partial_reported = 0;
     uint64_t frames_sent = early_frames;
     uint64_t audio_rx_frames = 0;
+    /* Microphone liveness evidence: frames_sent alone reads 0 both when
+     * the FIFO is dead and when the first-voice gate is swallowing quiet
+     * frames. Count read/gated/muted separately and heartbeat them. */
+    uint64_t mic_frames_read = 0, mic_frames_gated = 0, mic_frames_muted = 0;
+    uint64_t last_mic_frame_ms = monotonic_ms(), last_mic_live_ms = last_mic_frame_ms;
+    uint64_t last_mic_reopen_ms = 0, last_speech_frame_ms = 0;
+    unsigned last_mic_rms = 0;
+    uint64_t last_tts_rx_ms = 0, tts_max_gap_ms = 0;
+    unsigned tts_gap_count = 0;
     uint64_t last_activity = monotonic_ms();
     uint64_t next_ping = last_activity + XZ_KEEPALIVE_INTERVAL_MS;
     xz_task_poll task_poll = {0};
@@ -1851,12 +1908,14 @@ connection_done:
                         }
                         continue;
                     } else if (parsed && event.type==XZ_EVENT_STT && event.text[0]) {
+                        emit_server_text(&timeline, "stt", event.state, event.text);
                         if (!first_response_allowed) {
                             emit(&timeline,"LOCAL_GREETING_STT_WITHOUT_USER_TURN","text_bytes=%zu",event.text_bytes);
                             continue;
                         }
                         unsolicited_tts=0;
                     } else if (parsed && event.type==XZ_EVENT_TTS) {
+                        emit_server_text(&timeline, "tts", event.state, event.text);
                         if (!strcmp(event.state,"start")) {
                             unsolicited_tts=1;
                             emit(&timeline,"LOCAL_GREETING_SERVER_PROMPT_IGNORED","");
@@ -1887,6 +1946,14 @@ connection_done:
                 }
                 audio_rx_frames++;
                 last_activity = monotonic_ms();
+                if (last_tts_rx_ms && last_activity > last_tts_rx_ms + 120) {
+                    uint64_t gap = last_activity - last_tts_rx_ms;
+                    if (gap > tts_max_gap_ms) tts_max_gap_ms = gap;
+                    ++tts_gap_count;
+                    emit(&timeline, "TTS_RX_GAP", "gap_ms=%llu frame=%llu",
+                         (unsigned long long)gap, (unsigned long long)audio_rx_frames);
+                }
+                last_tts_rx_ms = last_activity;
                 if (music_feedback.holding) {
                     if (playback_enabled && !music_feedback.overflow &&
                         queue_pending_playback(decoded_pcm, (size_t)samples * sizeof(int16_t))) {
@@ -2086,13 +2153,15 @@ connection_done:
                 } else emit(&timeline,"CONTROL_NON_WORD_IGNORED","text_bytes=%zu",strlen(control));
             }
         }
-        if (!mic_eof && !g_stop_requested) {
+        if (!mic_eof && !g_stop_requested && mic_fd >= 0) {
             ssize_t got = read(mic_fd, mic_pending + mic_pending_bytes,
                                sizeof(mic_pending) - mic_pending_bytes);
             if (got > 0) {
                 mic_pending_bytes += (size_t)got;
                 if (mic_pending_bytes == sizeof(mic_pending)) {
-                    if (awaiting_startup_reply) {mic_pending_bytes=0;continue;}
+                    ++mic_frames_read;
+                    last_mic_frame_ms = monotonic_ms();
+                    if (awaiting_startup_reply) {++mic_frames_gated;mic_pending_bytes=0;continue;}
                     uint64_t capture_end_ms = monotonic_ms();
                     uint64_t capture_start_ms = capture_end_ms >= XZ_FRAME_MS ?
                                                 capture_end_ms - XZ_FRAME_MS : 0;
@@ -2127,7 +2196,9 @@ connection_done:
                         }
                     }
                     rms = frame_rms(processed_pcm);
+                    last_mic_rms = rms;
                     int speech_like = frame_speech_like(processed_pcm, rms);
+                    if (speech_like) last_speech_frame_ms = capture_end_ms;
                     if (tts_active && local_aec_enabled &&
                         xz_barge_gate_observe(&barge_gate, 1, rms,
                                               (float)echo_correlation, speech_like)) {
@@ -2169,6 +2240,7 @@ connection_done:
                         !g_waiting && !tail_protected && !goodbye.sent_ms;
                     if (listen_first && !heard_first_speech) {
                         mic_pending_bytes = 0;
+                        ++mic_frames_gated;
                         if (protected_audio || audible || tail_protected) {
                             first.used = 0;
                             first.voice = (xz_first_voice){0};
@@ -2252,6 +2324,7 @@ connection_done:
                     /* The text query owns the cloud turn while the local microphone
                      * still listens for speech that can give it back to the user. */
                     if (task_poll.awaiting_until || (g_listen_pause_ms && !manual_listening)) {
+                        ++mic_frames_gated;
                         mic_pending_bytes = 0;
                         continue;
                     }
@@ -2274,6 +2347,9 @@ connection_done:
                             break;
                         }
                     }
+                    if (tail_protected || protected_audio ||
+                        (!full_duplex && !g_phrase_uplink && (tts_active || playback_draining)))
+                        ++mic_frames_muted;
                     emit(&timeline, "MIC_FRAME", "index=%llu bytes=%u opus_bytes=%d rms=%u tts=%d aec=%d muted=%d",
                          (unsigned long long)frames_sent, (unsigned)sizeof(mic_pending),
                          packet_length, rms, tts_active, local_aec_enabled,
@@ -2395,12 +2471,55 @@ connection_done:
                 task_quiet_since = 0;
             }
         }
-        if (idle_timeout_ms && !task_active && now - last_activity > idle_timeout_ms) {
+        if (now - last_mic_live_ms >= (uint64_t)env_long("XZ_MIC_LIVE_MS", 5000, 1000, 60000)) {
+            last_mic_live_ms = now;
+            emit(&timeline, "MIC_LIVE",
+                 "read=%llu gated=%llu sent=%llu muted=%llu rms=%u heard_first=%d learn_awaiting=%d fifo=%d",
+                 (unsigned long long)mic_frames_read, (unsigned long long)mic_frames_gated,
+                 (unsigned long long)frames_sent, (unsigned long long)mic_frames_muted,
+                 last_mic_rms, heard_first_speech, g_learn_awaiting, is_fifo);
+        }
+        if (is_fifo && !mic_eof && now - last_mic_frame_ms > 3000 &&
+            now - last_mic_reopen_ms > 10000) {
+            /* No complete frame for 3 s: the tap FIFO writer may have
+             * stopped or the reader may be wedged. Log it plainly and
+             * reopen the FIFO once per 10 s instead of sitting deaf. */
+            last_mic_reopen_ms = now;
+            emit(&timeline, "MIC_NO_FRAMES", "silent_ms=%llu read=%llu sent=%llu",
+                 (unsigned long long)(now - last_mic_frame_ms),
+                 (unsigned long long)mic_frames_read, (unsigned long long)frames_sent);
+            if (mic_fd >= 0) close(mic_fd);
+            mic_fd = open_microphone(mic_path, &is_fifo);
+            emit(&timeline, mic_fd >= 0 ? "MIC_FIFO_REOPEN" : "MIC_FIFO_REOPEN_ERROR",
+                 "source=%s", is_fifo ? "fifo" : "file");
+            if (mic_fd >= 0) {
+                mic_pending_bytes = 0;
+                last_mic_frame_ms = now;
+            }
+        }
+        if (g_learn_awaiting && now - g_learn_await_since > 600000) {
+            g_learn_awaiting = 0;
+            emit(&timeline, "LEARN_AWAIT_EXPIRED", "waited_ms=%llu",
+                 (unsigned long long)(now - g_learn_await_since));
+        }
+        if (g_learn_awaiting && !tts_active && !player_active && !playback_draining &&
+            !pending_playback_bytes && !goodbye.pending && !goodbye.sent_ms &&
+            now >= g_learn_rearm_at && now - last_speech_frame_ms > 3000) {
+            if (send_listen_start(&ws, &timeline, session.session_id) != 0) {
+                exit_status = 12;
+                break;
+            }
+            emit(&timeline, "LEARN_AWAIT_LISTEN_REARM", "waited_ms=%llu",
+                 (unsigned long long)(now - g_learn_await_since));
+            g_learn_rearm_at = now + (uint64_t)env_long("XZ_LEARN_REARM_MS", 25000, 1000, 120000);
+            last_activity = now;
+        }
+        if (idle_timeout_ms && !task_active && !g_learn_awaiting && now - last_activity > idle_timeout_ms) {
             emit(&timeline, "IDLE_TIMEOUT", "timeout_ms=%llu",
                  (unsigned long long)idle_timeout_ms);
             break;
         }
-        if ((keepalive_minutes || task_active) && now >= next_ping) {
+        if ((keepalive_minutes || task_active || g_learn_awaiting) && now >= next_ping) {
             if (xz_ws_send_control(&ws, 9, NULL, 0) != 0) {
                 emit(&timeline, "WS_KEEPALIVE_ERROR", "");
                 exit_status = 10;
@@ -2413,7 +2532,8 @@ connection_done:
             int player_done = xz_player_poll(&player, &exit_code);
             if (player_done == 1) {
                 if (!exit_code) observe_home_ack_start(&home, &player, &timeline);
-                emit(&timeline, "PLAYBACK_EXIT", "exit=%d", exit_code);
+                emit(&timeline, "PLAYBACK_EXIT", "exit=%d silence_padded_bytes=%zu underruns=%u",
+                     exit_code, player.silence_padded_total, player.underruns);
                 if (exit_code != 0) emit(&timeline, "PLAYBACK_ERROR", "exit=%d", exit_code);
                 xz_player_destroy(&player);
                 player_ready = 0;
@@ -2517,8 +2637,12 @@ connection_done:
     }
     xz_task_session_close(task_session_dir);
     (void)lx06_dialog_light(LX06_LIGHT_END);
-    emit(&timeline, "SESSION_SUMMARY", "mic_frames=%llu tts_frames=%llu status=%d",
-         (unsigned long long)frames_sent, (unsigned long long)audio_rx_frames, exit_status);
+    emit(&timeline, "SESSION_SUMMARY",
+         "mic_frames=%llu mic_read=%llu mic_gated=%llu mic_muted=%llu tts_frames=%llu tts_max_gap_ms=%llu tts_gaps=%u status=%d",
+         (unsigned long long)frames_sent, (unsigned long long)mic_frames_read,
+         (unsigned long long)mic_frames_gated, (unsigned long long)mic_frames_muted,
+         (unsigned long long)audio_rx_frames, (unsigned long long)tts_max_gap_ms,
+         tts_gap_count, exit_status);
 
     close(mic_fd);
     lx06_control_asr_close(control_asr);
